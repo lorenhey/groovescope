@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite it as below."
+authors:
+- family-names: "Loren"
+  given-names: "Loren"
+title: "Groovescope"
+version: 1.0.0
+date-released: 2026-09-16
+url: "https://github.com/lorenhey/groovescope"

@@ -1,0 +1,1 @@
+"""Groovescope core package."""
