@@ -1,6 +1,6 @@
 [project]
 name = "groovescope"
-version = "1.0.0"
+version = "2.0.0"
 description = "A time microscope for musical performances. Measure, visualize, and study groove, microtiming, and temporal organization."
 readme = "README.md"
 authors = [{name = "Loren", email = "loren@example.com"}]

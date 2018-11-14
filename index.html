@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Groovescope v2.0.0 | Time Microscope for Musical Performances &amp; Groove Analysis</title>
+  <meta name="description" content="Banco interactivo de análisis metrológico de microtiming, relaciones inter-instrumentales, swing ratios y comparador de tomas para músicos, productores e ingenieros.">
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- KaTeX for Scientific & Mathematical Rigor -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" integrity="sha384-GvrOXuhMATgEsSwCs4smul74iXGOixntILdUW9XmUC6+HX0sLNAK3q71HotJqlAn" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" integrity="sha384-cpW21h6RZv/phavutF+NWtTlCXcAb9Ud82lTDYP5U9o60UCbFGJwqhUfbndIKZh7" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand-container">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Groovescope <span class="brand-badge">v2.0.0</span></h1>
+        <div class="brand-tagline">Microscopio Temporal de Microtiming, Swing y Relaciones Inter-Instrumentales</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-export-json" class="btn-header" title="Exportar reporte de auditoría JSON">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        Exportar JSON
+      </button>
+      <button id="btn-export-csv" class="btn-header" title="Descargar eventos en CSV">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        Exportar CSV
+      </button>
+      <a href="https://github.com/lorenhey/groovescope" target="_blank" rel="noopener noreferrer" class="btn-header">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="app-nav">
+    <button class="nav-tab active" data-target="tab-raster">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+      Raster &amp; Controles
+    </button>
+    <button class="nav-tab" data-target="tab-distributions">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      Distribuciones &amp; Relational
+    </button>
+    <button class="nav-tab" data-target="tab-swing">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+      Análisis de Swing
+    </button>
+    <button class="nav-tab" data-target="tab-diff">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h5v2h2V1h-2v2zm0 15H5l5-6v6zm9-15h-5v2h5v13l-5-6v9h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+      Comparador de Tomas A/B
+    </button>
+    <button class="nav-tab" data-target="tab-theory">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+      Terminal CLI &amp; Tratado Teórico
+    </button>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="app-main">
+
+    <!-- KPI Metric Cards Banner -->
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--card-accent: var(--accent-amber);">
+        <div class="kpi-title">Tempo Global</div>
+        <div id="kpi-tempo" class="kpi-value">--</div>
+        <div class="kpi-subtext">Pulsos por minuto (BPM)</div>
+      </div>
+      <div class="kpi-card" style="--card-accent: var(--accent-pink);">
+        <div class="kpi-title">Desfase Mediano Caja</div>
+        <div id="kpi-snare-offset" class="kpi-value">--</div>
+        <div id="kpi-snare-feel" class="kpi-subtext">Feel del backbeat</div>
+      </div>
+      <div class="kpi-card" style="--card-accent: var(--accent-cyan);">
+        <div class="kpi-title">Swing Ratio (Hi-Hat)</div>
+        <div id="kpi-swing-ratio" class="kpi-value">--</div>
+        <div class="kpi-subtext">d1 / (d1 + d2)</div>
+      </div>
+      <div class="kpi-card" style="--card-accent: var(--accent-purple);">
+        <div class="kpi-title">Relación Bajo - Bombo</div>
+        <div id="kpi-bass-kick" class="kpi-value">--</div>
+        <div class="kpi-subtext">Alineación relativa ($\Delta t_{B-K}$)</div>
+      </div>
+      <div class="kpi-card" style="--card-accent: var(--accent-green);">
+        <div class="kpi-title">Tightness / MAD Global</div>
+        <div id="kpi-tightness-mad" class="kpi-value">--</div>
+        <div class="kpi-subtext">Consistencia de ejecución</div>
+      </div>
+      <div class="kpi-card" style="--card-accent: #38bdf8;">
+        <div class="kpi-title">Eventos Analizados</div>
+        <div id="kpi-total-events" class="kpi-value">--</div>
+        <div class="kpi-subtext">Ataques registrados</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: Raster & Controles -->
+    <div id="tab-raster" class="tab-content active">
+      <div class="workbench-grid">
+
+        <!-- Controls Sidebar -->
+        <aside class="workbench-controls">
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>Preset Rítmico</span>
+            </div>
+            <div class="control-group">
+              <div class="control-item">
+                <select id="preset-select" class="form-control">
+                  <option value="j-dilla-drunken-pocket">J Dilla / Questlove "Drunken" Pocket (92 BPM)</option>
+                  <option value="clyde-stubblefield-funky-drummer">Clyde Stubblefield "Funky Drummer" (98 BPM)</option>
+                  <option value="john-bonham-levee-breaks">John Bonham "Levee Breaks" Drag (71 BPM)</option>
+                  <option value="hard-bop-jazz-swing">Classic Hard Bop Jazz Swing (144 BPM)</option>
+                  <option value="robotic-quantized-grid">Caja de Ritmos Cuantizada (Robot 120 BPM)</option>
+                </select>
+              </div>
+
+              <!-- Playback Transport -->
+              <div class="playback-bar">
+                <button id="btn-play" class="btn-playback">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  Escuchar Groove
+                </button>
+                <button id="btn-stop" class="btn-playback btn-stop">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+                  Detener
+                </button>
+              </div>
+
+              <!-- Mute Tracks -->
+              <div class="control-item">
+                <span class="control-label-row" style="font-weight: 600;">Canales de Audio (Web Audio):</span>
+                <div class="track-mute-grid">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="mute-kick">
+                    <span>Mute Bombo</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="mute-snare">
+                    <span>Mute Caja</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="mute-hihat">
+                    <span>Mute Hi-Hat</span>
+                  </label>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="mute-bass">
+                    <span>Mute Bajo</span>
+                  </label>
+                  <label class="checkbox-label" style="grid-column: span 2;">
+                    <input type="checkbox" id="mute-click" checked>
+                    <span>Silenciar Claqueta (Grid Metrónomo)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>Ajustes de Microtiming en Vivo</span>
+            </div>
+            <div class="control-group">
+              <div class="control-item">
+                <div class="control-label-row">
+                  <span>Tempo (BPM):</span>
+                  <span id="val-tempo" class="control-val-badge">92 BPM</span>
+                </div>
+                <input type="range" id="slider-tempo" min="50" max="180" step="1" value="92">
+              </div>
+
+              <div class="control-item">
+                <div class="control-label-row">
+                  <span>Desfase Caja (Snare Lag/Push):</span>
+                  <span id="val-snare-offset" class="control-val-badge">+24.5 ms</span>
+                </div>
+                <input type="range" id="slider-snare-offset" min="-30" max="40" step="0.5" value="24.5">
+              </div>
+
+              <div class="control-item">
+                <div class="control-label-row">
+                  <span>Desfase Bombo (Kick Timing):</span>
+                  <span id="val-kick-offset" class="control-val-badge">-6.0 ms</span>
+                </div>
+                <input type="range" id="slider-kick-offset" min="-25" max="25" step="0.5" value="-6.0">
+              </div>
+
+              <div class="control-item">
+                <div class="control-label-row">
+                  <span>Swing Hi-Hat (% d1):</span>
+                  <span id="val-swing" class="control-val-badge">59%</span>
+                </div>
+                <input type="range" id="slider-swing" min="50" max="72" step="1" value="59">
+              </div>
+
+              <div style="margin-top: 8px;">
+                <button id="btn-reset-preset" class="btn-header" style="width: 100%; justify-content: center;">
+                  Restablecer Preset Original
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Visualizer Area -->
+        <section class="workbench-displays">
+          <div class="display-card">
+            <div class="display-header">
+              <div class="display-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+                Pista Temporal Multi-Pistas (Microtiming Raster)
+              </div>
+              <div class="display-legend">
+                <div class="legend-item">
+                  <span class="legend-color-box" style="background: #00e5ff;"></span>
+                  <span>Push (Anticipado &lt; -3ms)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color-box" style="background: #00e676;"></span>
+                  <span>In Pocket (Cuadrícula &plusmn;3ms)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color-box" style="background: #ff4081;"></span>
+                  <span>Laid-Back (Retrasado &gt; +3ms)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color-box" style="background: #ffd600;"></span>
+                  <span>Playhead en Vivo</span>
+                </div>
+              </div>
+            </div>
+            <div class="raster-container">
+              <canvas id="raster-canvas" width="900" height="340"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 2: Distribuciones & Relational -->
+    <div id="tab-distributions" class="tab-content">
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        
+        <div class="display-card">
+          <div class="display-header">
+            <div class="display-title">
+              Distribuciones de Microtiming por Instrumento (Mediana &plusmn; MAD)
+            </div>
+          </div>
+          <div class="distributions-grid">
+            <div id="dist-kick-container" class="dist-plot-container"></div>
+            <div id="dist-snare-container" class="dist-plot-container"></div>
+            <div id="dist-hihat-container" class="dist-plot-container"></div>
+            <div id="dist-bass-container" class="dist-plot-container"></div>
+          </div>
+        </div>
+
+        <div class="display-card">
+          <div class="display-header">
+            <div class="display-title">
+              Relaciones Inter-Instrumentales (Relational Timing Matrix)
+            </div>
+          </div>
+          <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">
+            El groove se define tanto por cómo los instrumentos se posicionan respecto a la cuadrícula metronómica como por cómo se relacionan entre sí en tiempo relativo ($\Delta t = t_B - t_A$).
+          </p>
+          <div id="relational-list-container"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 3: Análisis de Swing -->
+    <div id="tab-swing" class="tab-content">
+      <div class="display-card">
+        <div class="display-header">
+          <div class="display-title">
+            Evolución y Variabilidad del Ratio de Swing ($d_1 / (d_1 + d_2)$)
+          </div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">
+          En la música humana, el swing rara vez es un tresillo matemático estricto ($66.7\%$). Varía dinámicamente desde un sutil swing de semicorcheas funk ($54\%-57\%$), pasando por el "drunken feel" de J Dilla ($58\%-62\%$), hasta el swing agresivo de big band ($66\%-70\%$).
+        </p>
+        <div id="swing-plot-container" class="swing-plot-container"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Comparador de Tomas A/B -->
+    <div id="tab-diff" class="tab-content">
+      <div class="display-card">
+        <div class="display-header">
+          <div class="display-title">
+            Comparador Metrológico de Tomas (Performance Diff)
+          </div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">
+          Contrasta objetivamente dos interpretaciones musicales (Toma A vs. Toma B o Toma Humana vs. Cuadrícula Robótica). Permite evaluar la consistencia temporal ($\text{MAD}$), el desplazamiento deliberado del pulso y el ratio de ajuste rítmico.
+        </p>
+        <div id="diff-comparison-container"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Terminal CLI & Tratado Teórico -->
+    <div id="tab-theory" class="tab-content">
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+
+        <!-- Interactive CLI Console -->
+        <div class="cli-container">
+          <div class="cli-header-bar">
+            <div class="terminal-dots">
+              <span class="terminal-dot dot-red"></span>
+              <span class="terminal-dot dot-yellow"></span>
+              <span class="terminal-dot dot-green"></span>
+            </div>
+            <div>groovescope - musical microtiming &amp; groove analyzer (v2.0.0)</div>
+            <div>UTF-8 | Web Audio / JS Engine</div>
+          </div>
+          <div id="cli-terminal" class="cli-terminal"></div>
+          <div class="cli-input-row">
+            <span class="cli-input-prompt">groovescope:~$</span>
+            <input type="text" id="cli-input" class="cli-input" placeholder="Escribí un comando (help, presets, load, play, stop, timing, swing, relational, diff, summary, report)..." autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <!-- KaTeX Theory Article -->
+        <article class="theory-article">
+          <h2>Fundamentos Metrológicos del Groove y Microtiming</h2>
+          <p>
+            El <strong>microtiming</strong> describe los desvíos temporales intencionales en el orden de los milisegundos ($\text{ms}$) con los que un músico humano ataca una nota respecto a la cuadrícula metronómica teórica. Lejos de ser "errores de tempo" o imprecisiones técnicas, estos micro-desplazamientos constituyen la firma estilística que dota a una interpretación de vida, peso, tensión y soltura rítmica.
+          </p>
+
+          <div class="theory-callout">
+            <strong>Principio Fundamental de Groovescope:</strong> <em>Estar fuera del grid no significa estar mal; muchas veces, eso es justamente el groove.</em><br>
+            La cuantización rígida al 100% destruye la respiración musical. La ingeniería del groove mide y visualiza estos desvíos sin juzgarlos como fallos.
+          </div>
+
+          <h3>1. Cuantificación de Desfase Temporal ($\Delta t$) y Fase ($\phi$)</h3>
+          <p>
+            Dado un evento musical en el instante $t_i$ y su subdivisión o pulso de referencia más cercano $t_{\text{ref}, i}$ con duración de tiempo de pulso local $T_{\text{beat}}$:
+          </p>
+          <div class="math-block">
+            $$\Delta t_i = t_i - t_{\text{ref}, i}$$
+            $$\phi_i = \frac{\Delta t_i}{T_{\text{beat}}}$$
+          </div>
+          <p>
+            Un valor $\Delta t > 0$ indica un toque <em>laid-back</em> (retrasado / arrastrado), mientras que $\Delta t < 0$ denota un toque <em>pushed</em> (anticipado / sobre el pulso).
+          </p>
+
+          <h3>2. Robustez Estadística: Mediana y Desviación Absoluta Mediana (MAD)</h3>
+          <p>
+            Las interpretaciones musicales no siguen distribuciones normales perfectas. La presencia de <em>flams</em>, redobles, notas fantasma o desplazamientos bimodalizados distorsiona la media aritmética tradicional y la varianza. En su lugar, <code>Groovescope</code> utiliza la <strong>Mediana</strong> y la <strong>MAD</strong>:
+          </p>
+          <div class="math-block">
+            $$\text{MAD} = \text{mediana}\Big( \big| \Delta t_i - \text{mediana}(\Delta t) \big| \Big)$$
+            $$\sigma_{\text{MAD}} = 1.4826 \times \text{MAD}$$
+          </div>
+
+          <h3>3. Ratio de Swing y Distribución de Intervalos (IOI)</h3>
+          <p>
+            Para dos subdivisiones consecutivas que completan un pulso con intervalos de ataque $d_1$ y $d_2$ (Inter-Onset Intervals):
+          </p>
+          <div class="math-block">
+            $$r = \frac{d_1}{d_1 + d_2}$$
+          </div>
+          <p>
+            - $r = 0.50$ (50:50): Subdivisión binaria recta.<br>
+            - $r = 0.54 - 0.57$: Swing de semicorchea funk ("in the pocket").<br>
+            - $r = 0.58 - 0.62$: Dilla feel / Hip-Hop arrastrado.<br>
+            - $r = 0.667$ (66:34): Tresillo estricto de jazz swing acústico.
+          </p>
+
+          <h3>4. Relational Timing (Tiempo Inter-Instrumental)</h3>
+          <p>
+            El enganche rítmico de una sección de ritmo radica en la interacción mutua entre instrumentos. Para un evento en la pista $A$ (ej. Bombo) y el evento más próximo en la pista $B$ (ej. Bajo):
+          </p>
+          <div class="math-block">
+            $$\Delta t_{B \to A} = t_B - t_A$$
+          </div>
+        </article>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- App Footer -->
+  <footer class="app-footer">
+    <div>
+      <strong>Groovescope v2.0.0</strong> &mdash; Desarrollado por <a href="https://github.com/lorenhey" target="_blank" rel="noopener noreferrer">Loren Hey</a> | Musicology &amp; Audio Metrology Tools
+    </div>
+    <div>
+      Licencia MIT | 100% Client-Side Engine (Zero Backend &amp; Web Audio Synth)
+    </div>
+  </footer>
+
+  <!-- Application Scripts -->
+  <script src="js/groove-engine.js"></script>
+  <script src="js/groove-catalog.js"></script>
+  <script src="js/groove-plotter.js"></script>
+  <script src="js/groove-cli.js"></script>
+  <script src="js/groove-app.js"></script>
+</body>
+</html>
