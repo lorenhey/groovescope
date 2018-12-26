@@ -1,212 +1,282 @@
 /**
- * groove-plotter.js - High-performance Canvas and SVG visualizers for
- * microtiming multi-track raster, offset density distributions, swing evolution,
- * and relational phase alignment.
- * 
- * Part of groovescope v2.0.0
+ * groove-plotter.js - Crisp Canvas 2D and SVG visualizers styled as printed
+ * acoustic/musicological plates (ivory paper, mineral inks, HiDPI canvas).
+ *
+ * Public Domain — CC0 1.0 Universal (see LICENSE).
  */
 
 (function (window) {
   'use strict';
 
-  const GroovePlotter = {
-    trackColors: {
-      kick: '#ff9100',   // Amber
-      snare: '#ff4081',  // Magenta / Pink
-      hihat: '#00e5ff',  // Electric Cyan
-      bass: '#b388ff'    // Purple
-    },
+  const INK = {
+    paper: '#fdfbf6',
+    frame: '#cfc7b6',
+    text: '#1e1b18',
+    muted: '#5b5347',
+    faint: '#8c8375',
+    barLine: '#6e6558',
+    beatLine: '#d2cab9',
+    subLine: '#e8e2d4',
+    laneRule: '#e1d9c8',
+    ahead: '#1d4e6b',     // Prussian blue (< -3 ms)
+    pocket: '#2f4a3c',    // Dark slate-olive (within ±3 ms)
+    behind: '#8b2635',    // Deep burgundy (> +3 ms)
+    accent: '#9a5b13',    // Burnt ochre (median / playhead)
+    madBand: 'rgba(154, 91, 19, 0.12)',
+    playBand: 'rgba(154, 91, 19, 0.10)'
+  };
 
+  function classifyColor(offsetMs) {
+    if (offsetMs > 3.0) return INK.behind;
+    if (offsetMs < -3.0) return INK.ahead;
+    return INK.pocket;
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  const GroovePlotter = {
     /**
-     * Renders multi-track timing raster with interactive playhead
+     * Renders HiDPI multi-track microtiming raster on Canvas 2D.
      */
     renderRaster: function (canvas, pattern, activeBeatIdx = -1) {
       if (!canvas || !pattern) return;
+
+      const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 880;
+      const cssW = Math.max(540, parentW);
+      const cssH = 330;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+
       const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
 
-      ctx.clearRect(0, 0, w, h);
+      // Paper background
+      ctx.fillStyle = INK.paper;
+      ctx.fillRect(0, 0, cssW, cssH);
 
-      // Background
-      ctx.fillStyle = '#070b12';
-      ctx.fillRect(0, 0, w, h);
+      const tracks = pattern.tracks || [];
+      const nTracks = Math.max(1, tracks.length);
 
-      const tracks = pattern.tracks;
-      const nTracks = tracks.length;
-      const trackHeight = (h - 40) / Math.max(1, nTracks);
-      const leftPad = 130;
-      const rightPad = 30;
-      const plotWidth = w - leftPad - rightPad;
+      // Measure longest track label so it never clips
+      ctx.font = 'bold 12px Georgia, "Palatino Linotype", serif';
+      let maxLabelW = 0;
+      tracks.forEach(tr => {
+        const w = ctx.measureText(tr.name).width;
+        if (w > maxLabelW) maxLabelW = w;
+      });
 
+      const leftPad = Math.max(150, Math.ceil(maxLabelW + 28));
+      const rightPad = 24;
+      const topPad = 32;
+      const bottomPad = 34;
+      const plotW = cssW - leftPad - rightPad;
+      const plotH = cssH - topPad - bottomPad;
+      const trackHeight = plotH / nTracks;
+
+      const leadInPad = 18;
+      const innerW = plotW - leadInPad - 12;
       const totalBeats = pattern.loopBars * pattern.beatsPerBar;
-      const beatWidth = plotWidth / totalBeats;
+      const beatWidth = innerW / totalBeats;
+      const beatSec = 60.0 / pattern.bpm;
+      const pxPerSec = beatWidth / beatSec;
 
-      // 1. Draw Grid Lines (Bars, Beats, Subdivisions)
+      // Subtle outer plot border
+      ctx.strokeStyle = INK.frame;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(leftPad, topPad, plotW, plotH);
+
+      // 1. Playhead band (drawn behind notes)
+      if (activeBeatIdx >= 0 && activeBeatIdx < totalBeats) {
+        const phX = leftPad + leadInPad + activeBeatIdx * beatWidth;
+        ctx.fillStyle = INK.playBand;
+        ctx.fillRect(phX, topPad, beatWidth, plotH);
+      }
+
+      // 2. Vertical Grid Lines (Bars, Beats, 16th Subdivisions)
       for (let b = 0; b <= totalBeats; b++) {
-        const x = leftPad + b * beatWidth;
+        const x = leftPad + leadInPad + b * beatWidth;
         const isBar = (b % pattern.beatsPerBar === 0);
 
-        // Bar line
-        ctx.strokeStyle = isBar ? '#334863' : '#182436';
-        ctx.lineWidth = isBar ? 2 : 1;
+        ctx.strokeStyle = isBar ? INK.barLine : INK.beatLine;
+        ctx.lineWidth = isBar ? 1.5 : 1;
         ctx.beginPath();
-        ctx.moveTo(x, 20);
-        ctx.lineTo(x, h - 20);
+        ctx.moveTo(x, topPad);
+        ctx.lineTo(x, topPad + plotH);
         ctx.stroke();
 
-        // 16th subdivisions (subtle)
+        // 16th subdivisions
         if (b < totalBeats) {
+          ctx.strokeStyle = INK.subLine;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 3]);
           for (let s = 1; s < 4; s++) {
             const sx = x + (s / 4.0) * beatWidth;
-            ctx.strokeStyle = '#0e1624';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([2, 4]);
             ctx.beginPath();
-            ctx.moveTo(sx, 20);
-            ctx.lineTo(sx, h - 20);
+            ctx.moveTo(sx, topPad);
+            ctx.lineTo(sx, topPad + plotH);
             ctx.stroke();
-            ctx.setLineDash([]);
           }
+          ctx.setLineDash([]);
         }
 
-        // Beat numbers header
+        // Top bar.beat header
         if (b < totalBeats) {
           const barNum = Math.floor(b / pattern.beatsPerBar) + 1;
           const beatInBar = (b % pattern.beatsPerBar) + 1;
-          ctx.fillStyle = isBar ? '#94a3b8' : '#475569';
-          ctx.font = isBar ? 'bold 11px system-ui' : '10px system-ui';
-          ctx.fillText(`${barNum}.${beatInBar}`, x + 6, 15);
+          ctx.fillStyle = isBar ? INK.text : INK.muted;
+          ctx.font = isBar
+            ? 'bold 11px "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace'
+            : '10.5px "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${barNum}.${beatInBar}`, x + 4, topPad - 9);
+        }
+
+        // Bottom time scale (seconds) every 2 beats
+        if (b % 2 === 0) {
+          const sec = b * beatSec;
+          ctx.fillStyle = INK.muted;
+          ctx.font = '10px "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace';
+          ctx.textAlign = b === totalBeats ? 'right' : 'center';
+          ctx.fillText(`${sec.toFixed(2)} s`, x, topPad + plotH + 17);
         }
       }
 
-      // 2. Draw Track Lanes & Events
+      // 3. Track Lanes and Onset Events
       tracks.forEach((tr, tIdx) => {
-        const yTop = 25 + tIdx * trackHeight;
+        const yTop = topPad + tIdx * trackHeight;
         const yCenter = yTop + trackHeight / 2;
 
-        // Lane separator line
-        ctx.strokeStyle = '#182436';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(leftPad, yTop + trackHeight);
-        ctx.lineTo(w - rightPad, yTop + trackHeight);
-        ctx.stroke();
+        // Lane divider
+        if (tIdx > 0) {
+          ctx.strokeStyle = INK.laneRule;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(leftPad, yTop);
+          ctx.lineTo(leftPad + plotW, yTop);
+          ctx.stroke();
+        }
 
-        // Track Label
-        ctx.fillStyle = GroovePlotter.trackColors[tr.role] || '#e2e8f0';
-        ctx.font = 'bold 12px "JetBrains Mono", monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText(tr.name, leftPad - 14, yCenter + 4);
-
-        // Lane center baseline
-        ctx.strokeStyle = '#101a28';
+        // Center reference staff line
+        ctx.strokeStyle = '#e5decb';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(leftPad, yCenter);
-        ctx.lineTo(w - rightPad, yCenter);
+        ctx.lineTo(leftPad + plotW, yCenter);
         ctx.stroke();
 
-        // Events
+        // Track name on left margin
+        ctx.fillStyle = INK.text;
+        ctx.font = 'bold 12px Georgia, "Palatino Linotype", serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(tr.name, leftPad - 12, yCenter + 4);
+
+        let lastLabelX = -1000;
+
         tr.events.forEach(ev => {
           const beatPos = ev.beatNumber + ev.subdivision;
-          const nominalX = leftPad + beatPos * beatWidth;
+          const nominalX = leftPad + leadInPad + beatPos * beatWidth;
+          const actualX = Math.max(
+            leftPad + 5,
+            Math.min(leftPad + plotW - 5, nominalX + (ev.offsetMs / 1000.0) * pxPerSec)
+          );
 
-          // Convert offsetMs to pixels
-          // beatSec = 60 / bpm
-          const beatSec = 60.0 / pattern.bpm;
-          const pxPerSec = beatWidth / beatSec;
-          const actualX = nominalX + (ev.offsetMs / 1000.0) * pxPerSec;
+          const markerColor = classifyColor(ev.offsetMs);
 
-          // Stem connecting nominal grid to actual hit
-          if (Math.abs(ev.offsetMs) > 1.5) {
-            ctx.strokeStyle = ev.offsetMs > 0 ? 'rgba(255, 64, 129, 0.45)' : 'rgba(0, 229, 255, 0.45)';
+          // Nominal grid crosshair & displacement vector
+          if (Math.abs(ev.offsetMs) > 1.0) {
+            ctx.strokeStyle = INK.faint;
             ctx.lineWidth = 1;
-            ctx.setLineDash([1, 2]);
             ctx.beginPath();
-            ctx.moveTo(nominalX, yCenter - 10);
+            ctx.moveTo(nominalX, yCenter - 7);
+            ctx.lineTo(nominalX, yCenter + 7);
+            ctx.stroke();
+
+            ctx.strokeStyle = markerColor;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(nominalX, yCenter);
             ctx.lineTo(actualX, yCenter);
             ctx.stroke();
-            ctx.setLineDash([]);
-
-            // Grid reference tick
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(nominalX - 1, yCenter - 4, 2, 8);
           }
 
-          // Hit marker circle
-          const radius = 6 + (ev.velocity || 0.8) * 4;
-          let markerColor = '#00e676'; // On pocket (< 3ms)
-          if (ev.offsetMs > 3.0) markerColor = '#ff4081'; // Drag / Laid back
-          else if (ev.offsetMs < -3.0) markerColor = '#00e5ff'; // Push / Ahead
-
+          // Hit dot
+          const radius = 4.2 + (ev.velocity || 0.8) * 2.4;
           ctx.fillStyle = markerColor;
-          ctx.shadowColor = markerColor;
-          ctx.shadowBlur = 8;
           ctx.beginPath();
           ctx.arc(actualX, yCenter, radius, 0, Math.PI * 2);
           ctx.fill();
-          ctx.shadowBlur = 0;
 
-          // Offset text tag
-          if (Math.abs(ev.offsetMs) >= 2.0) {
-            ctx.font = '9px "JetBrains Mono", monospace';
+          ctx.strokeStyle = INK.paper;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Numeric offset annotation (skip if too close to previous label)
+          if (Math.abs(ev.offsetMs) >= 2.0 && (actualX - lastLabelX) > 22) {
+            ctx.font = '10px "Liberation Mono", "DejaVu Sans Mono", "Courier New", monospace';
             ctx.fillStyle = markerColor;
             ctx.textAlign = 'center';
             const sign = ev.offsetMs > 0 ? '+' : '';
-            ctx.fillText(`${sign}${ev.offsetMs.toFixed(0)}`, actualX, yCenter - radius - 3);
+            ctx.fillText(`${sign}${ev.offsetMs.toFixed(0)}`, actualX, yCenter - radius - 5);
+            lastLabelX = actualX;
           }
         });
       });
 
-      // 3. Playhead cursor
+      // 4. Playhead line on top
       if (activeBeatIdx >= 0 && activeBeatIdx < totalBeats) {
-        const phX = leftPad + activeBeatIdx * beatWidth;
-        ctx.fillStyle = 'rgba(255, 214, 0, 0.12)';
-        ctx.fillRect(phX, 20, beatWidth, h - 40);
-
-        ctx.strokeStyle = '#ffd600';
+        const phX = leftPad + leadInPad + activeBeatIdx * beatWidth;
+        ctx.strokeStyle = INK.accent;
         ctx.lineWidth = 2;
-        ctx.shadowColor = '#ffd600';
-        ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.moveTo(phX, 15);
-        ctx.lineTo(phX, h - 15);
+        ctx.moveTo(phX, topPad - 4);
+        ctx.lineTo(phX, topPad + plotH + 4);
         ctx.stroke();
-        ctx.shadowBlur = 0;
       }
     },
 
     /**
-     * Renders SVG Density / Histogram of Timing Offsets (ms)
+     * Renders SVG microtiming offset histogram (ms) with median & MAD band.
      */
-    renderDistribution: function (container, deltasMs, title = 'Distribución de Microtiming') {
+    renderDistribution: function (container, deltasMs, title = 'Distribución') {
       if (!container) return;
       if (!deltasMs || deltasMs.length === 0) {
-        container.innerHTML = '<div style="color: var(--text-dim); padding: 20px; text-align: center;">Sin datos de eventos disponibles.</div>';
+        container.innerHTML = '<p class="plot-empty">Sin eventos registrados en esta pista.</p>';
         return;
       }
 
-      const med = GrooveEngine.median(deltasMs);
-      const valMad = GrooveEngine.mad(deltasMs);
-      const sigma = GrooveEngine.stdDevFromMad(valMad);
+      const med = window.GrooveEngine.median(deltasMs);
+      const valMad = window.GrooveEngine.mad(deltasMs);
 
-      const w = container.clientWidth || 460;
-      const h = 200;
-      const padL = 40, padR = 20, padT = 30, padB = 30;
+      const w = Math.max(360, container.clientWidth || 440);
+      const h = 216;
+      const padL = 36;
+      const padR = 18;
+      const padT = 44;
+      const padB = 34;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
-      // Range [-40ms, +40ms] or auto
-      const minVal = Math.min(-30.0, Math.min(...deltasMs) - 5);
-      const maxVal = Math.max(30.0, Math.max(...deltasMs) + 5);
+      const rawMin = Math.min(...deltasMs);
+      const rawMax = Math.max(...deltasMs);
+      const minVal = Math.floor(Math.min(-30, rawMin - 6) / 5) * 5;
+      const maxVal = Math.ceil(Math.max(30, rawMax + 6) / 5) * 5;
 
       function mapX(val) {
         return padL + ((val - minVal) / (maxVal - minVal)) * plotW;
       }
 
-      // 15 Bins histogram
-      const numBins = 16;
+      const numBins = 18;
       const binWidth = (maxVal - minVal) / numBins;
       const counts = new Array(numBins).fill(0);
 
@@ -217,113 +287,153 @@
       });
 
       const maxCount = Math.max(1, ...counts);
-      function mapY(cnt) {
-        return padT + plotH - (cnt / maxCount) * plotH;
+
+      const monoFont = "'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', monospace";
+      const serifFont = "Georgia, 'Palatino Linotype', serif";
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="${escapeXml(title)}">`;
+      svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="${INK.paper}" />`;
+
+      // Header row
+      svg += `<text x="${padL}" y="18" fill="${INK.text}" font-size="13" font-weight="bold" font-family="${serifFont}">${escapeXml(title)}</text>`;
+      const medSign = med >= 0 ? '+' : '';
+      svg += `<text x="${w - padR}" y="18" fill="${INK.muted}" font-size="10.5" text-anchor="end" font-family="${monoFont}">med ${medSign}${med.toFixed(1)} ms · MAD ${valMad.toFixed(1)} ms</text>`;
+
+      // Plot frame
+      svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${INK.frame}" stroke-width="1" />`;
+
+      // MAD shaded band [med - MAD, med + MAD]
+      const madL = Math.max(padL, mapX(med - valMad));
+      const madR = Math.min(padL + plotW, mapX(med + valMad));
+      if (madR > madL) {
+        svg += `<rect x="${madL.toFixed(1)}" y="${padT}" width="${(madR - madL).toFixed(1)}" height="${plotH}" fill="${INK.madBand}" />`;
       }
-
-      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="font-family: system-ui, sans-serif;">`;
-
-      // Header title & metrics
-      svg += `<text x="${padL}" y="18" fill="#ffffff" font-size="12" font-weight="bold">${title}</text>`;
-      svg += `<text x="${w - padR}" y="18" fill="#00e5ff" font-size="11" text-anchor="end" font-family="'JetBrains Mono', monospace">med: ${med >= 0 ? '+' : ''}${med.toFixed(1)} ms | MAD: ${valMad.toFixed(1)} ms</text>`;
 
       // Zero reference line
       const zeroX = mapX(0);
-      svg += `<line x1="${zeroX}" y1="${padT}" x2="${zeroX}" y2="${h - padB}" stroke="#334863" stroke-width="1.5" stroke-dasharray="3,3" />`;
-      svg += `<text x="${zeroX}" y="${h - 12}" fill="#64748b" font-size="10" text-anchor="middle">0 ms</text>`;
+      svg += `<line x1="${zeroX.toFixed(1)}" y1="${padT}" x2="${zeroX.toFixed(1)}" y2="${padT + plotH}" stroke="${INK.barLine}" stroke-width="1.2" stroke-dasharray="3,3" />`;
 
-      // MAD region band [med - mad, med + mad]
-      const madL = mapX(med - valMad);
-      const madR = mapX(med + valMad);
-      svg += `<rect x="${madL}" y="${padT}" width="${Math.max(1, madR - madL)}" height="${plotH}" fill="rgba(0, 229, 255, 0.08)" />`;
-
-      // Draw Histogram Bars
+      // Histogram bars
       for (let i = 0; i < numBins; i++) {
+        if (counts[i] === 0) continue;
         const binL = mapX(minVal + i * binWidth);
         const binR = mapX(minVal + (i + 1) * binWidth);
-        const barW = Math.max(1, binR - binL - 2);
-        const barH = (counts[i] / maxCount) * plotH;
+        const barW = Math.max(2, binR - binL - 2);
+        const barH = (counts[i] / maxCount) * (plotH - 6);
         const barY = padT + plotH - barH;
-
         const binCenterVal = minVal + (i + 0.5) * binWidth;
-        let barColor = 'rgba(0, 230, 118, 0.7)';
-        if (binCenterVal > 3.0) barColor = 'rgba(255, 64, 129, 0.7)';
-        else if (binCenterVal < -3.0) barColor = 'rgba(0, 229, 255, 0.7)';
+        const barColor = classifyColor(binCenterVal);
 
-        svg += `<rect x="${binL}" y="${barY}" width="${barW}" height="${barH}" fill="${barColor}" rx="2" />`;
+        svg += `<rect x="${(binL + 1).toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${barColor}" fill-opacity="0.82" />`;
       }
 
-      // Median vertical line
+      // Median line
       const medX = mapX(med);
-      svg += `<line x1="${medX}" y1="${padT - 4}" x2="${medX}" y2="${h - padB}" stroke="#ffd600" stroke-width="2" />`;
-      svg += `<text x="${medX}" y="${padT - 8}" fill="#ffd600" font-size="10" text-anchor="middle" font-family="'JetBrains Mono', monospace">med</text>`;
+      svg += `<line x1="${medX.toFixed(1)}" y1="${padT - 3}" x2="${medX.toFixed(1)}" y2="${padT + plotH}" stroke="${INK.accent}" stroke-width="2" />`;
+      const medLabelAnchor = medX > (w - padR - 26) ? 'end' : (medX < (padL + 26) ? 'start' : 'middle');
+      svg += `<text x="${medX.toFixed(1)}" y="${padT - 7}" fill="${INK.accent}" font-size="10" font-weight="bold" text-anchor="${medLabelAnchor}" font-family="${monoFont}">med</text>`;
+
+      // X-axis ticks (min, mid-neg, 0, mid-pos, max)
+      const ticks = [minVal, Math.round(minVal / 2), 0, Math.round(maxVal / 2), maxVal];
+      const drawnTicks = new Set();
+      ticks.forEach(tv => {
+        if (drawnTicks.has(tv)) return;
+        drawnTicks.add(tv);
+        const tx = mapX(tv);
+        svg += `<line x1="${tx.toFixed(1)}" y1="${padT + plotH}" x2="${tx.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${INK.muted}" stroke-width="1" />`;
+        const lbl = tv > 0 ? `+${tv}` : `${tv}`;
+        svg += `<text x="${tx.toFixed(1)}" y="${padT + plotH + 17}" fill="${INK.muted}" font-size="10" text-anchor="middle" font-family="${monoFont}">${lbl}</text>`;
+      });
+
+      // Units label on far right of X axis
+      svg += `<text x="${w - padR}" y="${h - 4}" fill="${INK.faint}" font-size="9.5" text-anchor="end" font-family="${monoFont}">Δt (ms)</text>`;
+
+      // Y-axis max count tick
+      svg += `<text x="${padL - 6}" y="${padT + 10}" fill="${INK.muted}" font-size="10" text-anchor="end" font-family="${monoFont}">${maxCount}</text>`;
+      svg += `<text x="${padL - 6}" y="${padT + plotH}" fill="${INK.muted}" font-size="10" text-anchor="end" font-family="${monoFont}">0</text>`;
 
       svg += '</svg>';
       container.innerHTML = svg;
     },
 
     /**
-     * Renders SVG Swing Evolution Profile over time
+     * Renders SVG swing ratio evolution r = d1 / (d1 + d2) across subdivision pairs.
      */
     renderSwingEvolution: function (container, swingData) {
       if (!container) return;
       if (!swingData || !swingData.ratios || swingData.ratios.length === 0) {
-        container.innerHTML = '<div style="color: var(--text-dim); padding: 20px; text-align: center;">Sin datos de swing suficientes.</div>';
+        container.innerHTML = '<p class="plot-empty">Sin pares suficientes de subdivisiones para estimar swing.</p>';
         return;
       }
 
-      const w = container.clientWidth || 500;
-      const h = 200;
-      const padL = 50, padR = 20, padT = 30, padB = 30;
+      const w = Math.max(460, container.clientWidth || 720);
+      const h = 230;
+      const padL = 104;
+      const padR = 24;
+      const padT = 36;
+      const padB = 38;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
       const ratios = swingData.ratios;
       const n = ratios.length;
 
-      // Range: 45% (0.45) to 75% (0.75)
-      const minY = 0.45, maxY = 0.75;
+      const minY = 0.45;
+      const maxY = 0.75;
       function mapY(r) {
-        return padT + plotH - ((r - minY) / (maxY - minY)) * plotH;
+        const clamped = Math.max(minY, Math.min(maxY, r));
+        return padT + plotH - ((clamped - minY) / (maxY - minY)) * plotH;
       }
       function mapX(i) {
-        return padL + (i / Math.max(1, n - 1)) * plotW;
+        return n === 1 ? (padL + plotW / 2) : (padL + (i / (n - 1)) * plotW);
       }
 
-      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="font-family: system-ui, sans-serif;">`;
+      const monoFont = "'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', monospace";
+      const serifFont = "Georgia, 'Palatino Linotype', serif";
 
-      // Reference lines: 50% (Straight), 57% (Pocket), 66.7% (Triplet)
-      const yStraight = mapY(0.50);
-      const yPocket = mapY(0.57);
-      const yTriplet = mapY(0.667);
+      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Evolución del ratio de swing">`;
+      svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="${INK.paper}" />`;
 
-      svg += `<line x1="${padL}" y1="${yStraight}" x2="${w - padR}" y2="${yStraight}" stroke="#334863" stroke-dasharray="2,3" />`;
-      svg += `<text x="${padL - 6}" y="${yStraight + 3}" fill="#64748b" font-size="9" text-anchor="end">50% (Recto)</text>`;
+      // Header
+      svg += `<text x="${padL}" y="20" fill="${INK.text}" font-size="13" font-weight="bold" font-family="${serifFont}">Ratio de swing por par — r = d₁ / (d₁ + d₂)</text>`;
+      svg += `<text x="${w - padR}" y="20" fill="${INK.muted}" font-size="10.5" text-anchor="end" font-family="${monoFont}">Mediana: ${(swingData.medianRatio * 100).toFixed(1)}% · MAD: ${(swingData.madRatio * 100).toFixed(2)}%</text>`;
 
-      svg += `<line x1="${padL}" y1="${yPocket}" x2="${w - padR}" y2="${yPocket}" stroke="#00e5ff" stroke-dasharray="2,3" opacity="0.6" />`;
-      svg += `<text x="${padL - 6}" y="${yPocket + 3}" fill="#00e5ff" font-size="9" text-anchor="end">57% (Pocket)</text>`;
+      // Frame
+      svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${INK.frame}" stroke-width="1" />`;
 
-      svg += `<line x1="${padL}" y1="${yTriplet}" x2="${w - padR}" y2="${yTriplet}" stroke="#ff4081" stroke-dasharray="2,3" opacity="0.6" />`;
-      svg += `<text x="${padL - 6}" y="${yTriplet + 3}" fill="#ff4081" font-size="9" text-anchor="end">66.7% (3-illo)</text>`;
+      // Reference horizontal lines
+      const refs = [
+        { val: 0.50, label: '50.0% recto', color: INK.barLine },
+        { val: 0.57, label: '57.0% pocket', color: INK.ahead },
+        { val: 0.667, label: '66.7% tresillo', color: INK.behind }
+      ];
 
-      // Draw Polyline
+      refs.forEach(ref => {
+        const ry = mapY(ref.val);
+        svg += `<line x1="${padL}" y1="${ry.toFixed(1)}" x2="${padL + plotW}" y2="${ry.toFixed(1)}" stroke="${ref.color}" stroke-width="1" stroke-dasharray="3,3" stroke-opacity="0.65" />`;
+        svg += `<text x="${padL - 8}" y="${(ry + 3.5).toFixed(1)}" fill="${ref.color}" font-size="10" text-anchor="end" font-family="${monoFont}">${ref.label}</text>`;
+      });
+
+      // Median dashed rule
+      const yMed = mapY(swingData.medianRatio);
+      svg += `<line x1="${padL}" y1="${yMed.toFixed(1)}" x2="${padL + plotW}" y2="${yMed.toFixed(1)}" stroke="${INK.accent}" stroke-width="1.4" />`;
+
+      // Polyline
       let points = '';
       for (let i = 0; i < n; i++) {
         points += `${mapX(i).toFixed(1)},${mapY(ratios[i]).toFixed(1)} `;
       }
+      svg += `<polyline points="${points.trim()}" fill="none" stroke="${INK.text}" stroke-width="1.8" stroke-linejoin="round" />`;
 
-      svg += `<polyline points="${points}" fill="none" stroke="#ffd600" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
-
-      // Plot Points
+      // Points & X-axis indices
       for (let i = 0; i < n; i++) {
         const px = mapX(i);
         const py = mapY(ratios[i]);
-        svg += `<circle cx="${px}" cy="${py}" r="3.5" fill="#ffd600" stroke="#0a0e17" stroke-width="1.5" />`;
+        svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.6" fill="${INK.behind}" stroke="${INK.paper}" stroke-width="1.3" />`;
+        svg += `<text x="${px.toFixed(1)}" y="${padT + plotH + 16}" fill="${INK.muted}" font-size="10" text-anchor="middle" font-family="${monoFont}">${i + 1}</text>`;
       }
 
-      // Title & Median
-      svg += `<text x="${padL}" y="18" fill="#ffffff" font-size="12" font-weight="bold">Evolución de Swing Ratio ($d_1 / (d_1+d_2)$)</text>`;
-      svg += `<text x="${w - padR}" y="18" fill="#ffd600" font-size="11" text-anchor="end" font-family="'JetBrains Mono', monospace">Media: ${(swingData.medianRatio * 100).toFixed(1)}% | ${swingData.description}</text>`;
+      svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${h - 6}" fill="${INK.muted}" font-size="10.5" text-anchor="middle" font-family="${serifFont}">Par consecutivo de subdivisiones en el ciclo (Hi-Hat)</text>`;
 
       svg += '</svg>';
       container.innerHTML = svg;

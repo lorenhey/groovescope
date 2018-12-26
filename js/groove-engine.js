@@ -1,14 +1,14 @@
 /**
- * groove-engine.js - Rigorous mathematical and audio synthesis engine
- * for microtiming, relational timing, swing ratios, and A/B performance diffs.
- * 
- * Part of groovescope v2.0.0
+ * groove-engine.js - Mathematical estimators and Web Audio synthesizer for
+ * microtiming, normalized phase, relational timing, swing ratios, and take diffs.
+ *
+ * Public Domain — CC0 1.0 Universal (see LICENSE).
  */
 
 (function (window) {
   'use strict';
 
-  // --- STATISTICAL HELPERS ---
+  // --- ROBUST STATISTICAL HELPERS ---
 
   function median(arr) {
     if (!arr || arr.length === 0) return 0;
@@ -31,18 +31,29 @@
   // --- CORE TIMING METRICS ---
 
   /**
-   * Computes microtiming for a list of event times (in seconds)
-   * relative to a beat grid and optional subdivisions.
+   * Computes microtiming (ms) and beat-normalized phase (phi = delta_t / T_beat)
+   * for a list of events relative to a beat grid and optional subdivisions.
    */
   function computeMicrotiming(events, beats, subdivisions) {
     const results = [];
     const refs = (subdivisions && subdivisions.length > 0) ? subdivisions : beats;
     if (!refs || refs.length === 0 || !events || events.length === 0) {
-      return { items: [], medianOffsetMs: 0, madOffsetMs: 0, sigmaMs: 0 };
+      return {
+        items: [],
+        deltasMs: [],
+        phases: [],
+        medianOffsetMs: 0,
+        madOffsetMs: 0,
+        sigmaMs: 0,
+        medianPhase: 0,
+        madPhase: 0,
+        count: 0
+      };
     }
 
     const refTimes = refs.map(r => r.time);
     const deltasMs = [];
+    const phases = [];
 
     events.forEach(ev => {
       const t = ev.time;
@@ -57,8 +68,8 @@
         }
       }
 
-      // Local beat duration
-      let tBeat = 0.5; // fallback
+      // Local beat duration T_beat
+      let tBeat = 0.5;
       if (beats && beats.length > 1) {
         let bIdx = 0;
         let bMin = Infinity;
@@ -77,38 +88,50 @@
       }
 
       const deltaMs = minDiff * 1000.0;
+      const phase = tBeat > 0 ? (minDiff / tBeat) : 0;
       deltasMs.push(deltaMs);
+      phases.push(phase);
 
       results.push({
         event: ev,
         time: t,
         refTime: nearestRef ? nearestRef.time : t,
         deltaMs: deltaMs,
-        phase: tBeat > 0 ? (minDiff / tBeat) : 0,
+        phase: phase,
         subdivisionFraction: nearestRef ? nearestRef.fraction : 0
       });
     });
 
     const medMs = median(deltasMs);
     const mMs = mad(deltasMs);
+    const medPhase = median(phases);
+    const mPhase = mad(phases);
 
     return {
       items: results,
       deltasMs: deltasMs,
+      phases: phases,
       medianOffsetMs: medMs,
       madOffsetMs: mMs,
       sigmaMs: stdDevFromMad(mMs),
+      medianPhase: medPhase,
+      madPhase: mPhase,
       count: events.length
     };
   }
 
   /**
-   * Computes swing ratio: r = d1 / (d1 + d2)
-   * for consecutive alternating subdivisions.
+   * Computes swing ratio r = d1 / (d1 + d2) across consecutive subdivision pairs.
    */
   function computeSwingRatio(events) {
     if (!events || events.length < 3) {
-      return { medianRatio: 0.5, madRatio: 0, ratios: [], swingPercentage: 50.0 };
+      return {
+        medianRatio: 0.5,
+        madRatio: 0,
+        ratios: [],
+        swingPercentage: 50.0,
+        description: describeSwing(0.5)
+      };
     }
 
     const times = events.map(e => e.time).sort((a, b) => a - b);
@@ -122,13 +145,18 @@
       const d1 = iois[i];
       const d2 = iois[i + 1];
       if (d1 + d2 > 0.01) {
-        const r = d1 / (d1 + d2);
-        ratios.push(r);
+        ratios.push(d1 / (d1 + d2));
       }
     }
 
     if (ratios.length === 0) {
-      return { medianRatio: 0.5, madRatio: 0, ratios: [], swingPercentage: 50.0 };
+      return {
+        medianRatio: 0.5,
+        madRatio: 0,
+        ratios: [],
+        swingPercentage: 50.0,
+        description: describeSwing(0.5)
+      };
     }
 
     const medR = median(ratios);
@@ -144,16 +172,16 @@
   }
 
   function describeSwing(ratio) {
-    if (ratio < 0.52) return 'Straight / Recto (50:50)';
-    if (ratio < 0.57) return 'Light Swing / In the Pocket (55:45)';
-    if (ratio < 0.63) return 'Medium Swing / Dilla Feel (60:40)';
-    if (ratio < 0.69) return 'Hard Triplet Swing (66:34)';
-    return 'Heavy Dotted Eighth / Shuffle (> 70:30)';
+    if (ratio < 0.52) return 'Binario recto (≈ 50:50)';
+    if (ratio < 0.57) return 'Swing ligero / pocket (54:46–57:43)';
+    if (ratio < 0.63) return 'Swing intermedio / Dilla feel (58:42–62:38)';
+    if (ratio < 0.69) return 'Swing ternario / tresillo (≈ 66.7:33.3)';
+    return 'Shuffle marcado (> 69:31)';
   }
 
   /**
-   * Relational timing: e.g. Bass relative to Kick.
-   * delta = t_B - t_A
+   * Relational timing between two tracks: delta = t_B - t_A
+   * for each event in A matched to nearest event in B within maxDistSec.
    */
   function computeRelationalTiming(eventsA, eventsB, maxDistSec = 0.12) {
     if (!eventsA || !eventsB || eventsA.length === 0 || eventsB.length === 0) {
@@ -192,23 +220,36 @@
   }
 
   /**
-   * Compares Take A vs Take B
+   * Compares Take A against Take B, each evaluated on its own reference grid
+   * (allowing cross-tempo comparisons in both ms and normalized phase phi).
    */
-  function comparePerformances(eventsA, eventsB, beats, subdivisions) {
-    const resA = computeMicrotiming(eventsA, beats, subdivisions);
-    const resB = computeMicrotiming(eventsB, beats, subdivisions);
+  function comparePerformances(eventsA, eventsB, beatsA, subdivisionsA, beatsB, subdivisionsB) {
+    const resA = computeMicrotiming(eventsA, beatsA, subdivisionsA);
+    const resB = computeMicrotiming(
+      eventsB,
+      beatsB || beatsA,
+      subdivisionsB || subdivisionsA
+    );
 
     const diffMedMs = resB.medianOffsetMs - resA.medianOffsetMs;
+    const diffMedPhase = resB.medianPhase - resA.medianPhase;
     const diffMadMs = resB.madOffsetMs - resA.madOffsetMs;
-    const tightnessRatio = resA.madOffsetMs > 0 ? (resB.madOffsetMs / resA.madOffsetMs) : 1.0;
+    const tightnessRatio = resA.madOffsetMs > 0
+      ? (resB.madOffsetMs / resA.madOffsetMs)
+      : (resB.madOffsetMs === 0 ? 1.0 : null);
+
+    let dispersionNote = 'Dispersión equivalente';
+    if (diffMadMs > 0.05) dispersionNote = 'Menor dispersión (MAD) en Toma A';
+    else if (diffMadMs < -0.05) dispersionNote = 'Menor dispersión (MAD) en Toma B';
 
     return {
       takeA: resA,
       takeB: resB,
       diffMedianMs: diffMedMs,
+      diffMedianPhase: diffMedPhase,
       diffMadMs: diffMadMs,
       tightnessRatio: tightnessRatio,
-      tighterTake: diffMadMs > 0 ? 'Take A (más consistente)' : (diffMadMs < 0 ? 'Take B (más consistente)' : 'Equivalente')
+      tighterTake: dispersionNote
     };
   }
 
@@ -222,14 +263,14 @@
       this.currentPattern = null;
       this.loopBars = 2;
       this.beatsPerBar = 4;
-      this.scheduleAheadTime = 0.15; // 150ms lookahead
-      this.lookaheadIntervalMs = 25; // 25ms timer
+      this.scheduleAheadTime = 0.15;
+      this.lookaheadIntervalMs = 25;
       this.timerId = null;
+      this.playheadTimers = [];
       this.currentBeatIndex = 0;
       this.nextNoteTime = 0.0;
       this.playheadCallbacks = [];
 
-      // Volume gains
       this.masterGain = null;
       this.trackGains = {
         kick: null,
@@ -243,7 +284,7 @@
         snare: false,
         hihat: false,
         bass: false,
-        click: true // Click off by default
+        click: true
       };
     }
 
@@ -277,8 +318,10 @@
 
     loadPattern(pattern) {
       this.currentPattern = pattern;
-      if (pattern && pattern.bpm) {
-        this.tempoBpm = pattern.bpm;
+      if (pattern) {
+        if (pattern.bpm) this.tempoBpm = pattern.bpm;
+        if (pattern.loopBars) this.loopBars = pattern.loopBars;
+        if (pattern.beatsPerBar) this.beatsPerBar = pattern.beatsPerBar;
       }
     }
 
@@ -291,7 +334,7 @@
 
       this.isPlaying = true;
       this.currentBeatIndex = 0;
-      this.nextNoteTime = this.ctx.currentTime + 0.05;
+      this.nextNoteTime = this.ctx.currentTime + 0.06;
 
       this.timerId = setInterval(() => this.scheduler(), this.lookaheadIntervalMs);
     }
@@ -302,6 +345,11 @@
       if (this.timerId) {
         clearInterval(this.timerId);
         this.timerId = null;
+      }
+      this.playheadTimers.forEach(id => clearTimeout(id));
+      this.playheadTimers = [];
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
       }
       this.notifyPlayhead(-1);
     }
@@ -323,20 +371,17 @@
       const p = this.currentPattern;
       if (!p) return;
 
-      // 1. Play reference click
       const isDownbeat = (beatIdx % this.beatsPerBar === 0);
-      this.playClick(beatTime, isDownbeat);
+      this.playClick(Math.max(this.ctx.currentTime, beatTime), isDownbeat);
 
-      // 2. Play events assigned to this beat from each track
       p.tracks.forEach(tr => {
         if (this.trackMutes[tr.role]) return;
-        const events = tr.events;
-        events.forEach(ev => {
-          // Check if event falls into this beat window [beatIdx * beatSec, (beatIdx+1) * beatSec)
-          const targetBeatTime = ev.beatNumber * beatSec + (ev.subdivision * beatSec);
-          const evTime = beatTime + (ev.subdivision * beatSec) + (ev.offsetMs / 1000.0);
-
+        tr.events.forEach(ev => {
           if (ev.beatIndexInLoop === beatIdx) {
+            const evTime = Math.max(
+              this.ctx.currentTime,
+              beatTime + (ev.subdivision * beatSec) + (ev.offsetMs / 1000.0)
+            );
             if (tr.role === 'kick') this.playKick(evTime, ev.velocity || 0.9);
             else if (tr.role === 'snare') this.playSnare(evTime, ev.velocity || 0.85);
             else if (tr.role === 'hihat') this.playHiHat(evTime, ev.velocity || 0.7);
@@ -345,10 +390,14 @@
         });
       });
 
-      // Notify UI playhead
-      setTimeout(() => {
+      const delayMs = Math.max(0, (beatTime - this.ctx.currentTime) * 1000.0);
+      const tId = setTimeout(() => {
         if (this.isPlaying) this.notifyPlayhead(beatIdx);
-      }, Math.max(0, (beatTime - this.ctx.currentTime) * 1000.0));
+      }, delayMs);
+      this.playheadTimers.push(tId);
+      if (this.playheadTimers.length > 32) {
+        this.playheadTimers.shift();
+      }
     }
 
     playKick(time, velocity = 0.9) {
@@ -372,7 +421,6 @@
 
     playSnare(time, velocity = 0.85) {
       if (!this.ctx || this.trackMutes.snare) return;
-      // Body (tuned drum head)
       const osc = this.ctx.createOscillator();
       const oscGain = this.ctx.createGain();
       osc.type = 'triangle';
@@ -385,8 +433,7 @@
       osc.start(time);
       osc.stop(time + 0.15);
 
-      // Noise snap (snare wires)
-      const bufferSize = this.ctx.sampleRate * 0.2;
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.2);
       const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
@@ -413,7 +460,7 @@
 
     playHiHat(time, velocity = 0.7) {
       if (!this.ctx || this.trackMutes.hihat) return;
-      const bufferSize = this.ctx.sampleRate * 0.06;
+      const bufferSize = Math.floor(this.ctx.sampleRate * 0.06);
       const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
@@ -487,7 +534,6 @@
     }
   }
 
-  // Exports
   window.GrooveEngine = {
     median: median,
     mad: mad,
@@ -498,5 +544,4 @@
     comparePerformances: comparePerformances,
     GrooveAudioEngine: GrooveAudioEngine
   };
-
 })(typeof window !== 'undefined' ? window : this);
