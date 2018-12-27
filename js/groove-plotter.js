@@ -1,6 +1,6 @@
 /**
- * groove-plotter.js - Crisp Canvas 2D and SVG visualizers styled as printed
- * acoustic/musicological plates (ivory paper, mineral inks, HiDPI canvas).
+ * groove-plotter.js - Crisp Canvas 2D and SVG visualizers that read live
+ * theme tokens from CSS custom properties (classic light & dark modes).
  *
  * Public Domain — CC0 1.0 Universal (see LICENSE).
  */
@@ -8,28 +8,36 @@
 (function (window) {
   'use strict';
 
-  const INK = {
-    paper: '#fdfbf6',
-    frame: '#cfc7b6',
-    text: '#1e1b18',
-    muted: '#5b5347',
-    faint: '#8c8375',
-    barLine: '#6e6558',
-    beatLine: '#d2cab9',
-    subLine: '#e8e2d4',
-    laneRule: '#e1d9c8',
-    ahead: '#1d4e6b',     // Prussian blue (< -3 ms)
-    pocket: '#2f4a3c',    // Dark slate-olive (within ±3 ms)
-    behind: '#8b2635',    // Deep burgundy (> +3 ms)
-    accent: '#9a5b13',    // Burnt ochre (median / playhead)
-    madBand: 'rgba(154, 91, 19, 0.12)',
-    playBand: 'rgba(154, 91, 19, 0.10)'
-  };
+  function getThemeInk() {
+    const styles = window.getComputedStyle(document.documentElement);
+    const read = (name, fallback) => {
+      const val = styles.getPropertyValue(name);
+      return val ? val.trim() : fallback;
+    };
+    return {
+      paper: read('--bg-plate', '#ffffff'),
+      frame: read('--rule-light', '#cccccc'),
+      text: read('--ink-main', '#000000'),
+      muted: read('--ink-muted', '#444444'),
+      faint: read('--ink-quiet', '#666666'),
+      barLine: read('--rule-mid', '#707070'),
+      beatLine: read('--rule-light', '#cccccc'),
+      subLine: read('--plot-sub-line', '#e6e6e6'),
+      laneRule: read('--rule-faint', '#e4e4e4'),
+      laneCenter: read('--plot-lane-center', '#dcdcdc'),
+      ahead: read('--ink-ahead', '#0047ab'),
+      pocket: read('--ink-pocket', '#1b6e35'),
+      behind: read('--ink-behind', '#b00020'),
+      accent: read('--ink-accent', '#000000'),
+      madBand: read('--plot-mad-band', 'rgba(0, 0, 0, 0.08)'),
+      playBand: read('--plot-play-band', 'rgba(0, 0, 0, 0.08)')
+    };
+  }
 
-  function classifyColor(offsetMs) {
-    if (offsetMs > 3.0) return INK.behind;
-    if (offsetMs < -3.0) return INK.ahead;
-    return INK.pocket;
+  function classifyColor(offsetMs, ink) {
+    if (offsetMs > 3.0) return ink.behind;
+    if (offsetMs < -3.0) return ink.ahead;
+    return ink.pocket;
   }
 
   function escapeXml(str) {
@@ -46,6 +54,7 @@
      */
     renderRaster: function (canvas, pattern, activeBeatIdx = -1) {
       if (!canvas || !pattern) return;
+      const INK = getThemeInk();
 
       const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 880;
       const cssW = Math.max(540, parentW);
@@ -168,7 +177,7 @@
         }
 
         // Center reference staff line
-        ctx.strokeStyle = '#e5decb';
+        ctx.strokeStyle = INK.laneCenter;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(leftPad, yCenter);
@@ -191,7 +200,7 @@
             Math.min(leftPad + plotW - 5, nominalX + (ev.offsetMs / 1000.0) * pxPerSec)
           );
 
-          const markerColor = classifyColor(ev.offsetMs);
+          const markerColor = classifyColor(ev.offsetMs, INK);
 
           // Nominal grid crosshair & displacement vector
           if (Math.abs(ev.offsetMs) > 1.0) {
@@ -255,6 +264,7 @@
         return;
       }
 
+      const INK = getThemeInk();
       const med = window.GrooveEngine.median(deltasMs);
       const valMad = window.GrooveEngine.mad(deltasMs);
 
@@ -322,7 +332,7 @@
         const barH = (counts[i] / maxCount) * (plotH - 6);
         const barY = padT + plotH - barH;
         const binCenterVal = minVal + (i + 0.5) * binWidth;
-        const barColor = classifyColor(binCenterVal);
+        const barColor = classifyColor(binCenterVal, INK);
 
         svg += `<rect x="${(binL + 1).toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${barColor}" fill-opacity="0.82" />`;
       }
@@ -366,6 +376,7 @@
         return;
       }
 
+      const INK = getThemeInk();
       const w = Math.max(460, container.clientWidth || 720);
       const h = 230;
       const padL = 104;
