@@ -196,7 +196,11 @@ pre code {
   margin: 0 0 14px;
 }
 
-/* Theme Switcher (Sistema / Oscuro / Claro) */
+/* Language & Theme Switchers (ES / EN · Sistema / Oscuro / Claro) */
+
+.lang-control {
+  margin: 0 0 12px;
+}
 
 .theme-control {
   margin: 0 0 18px;

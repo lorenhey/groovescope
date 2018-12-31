@@ -1,9 +1,11 @@
+"""Métricas robustas de microtiming, fase normalizada, swing y comparación entre tomas. / Robust microtiming, normalized phase, swing ratio, and take-comparison metrics."""
+
 import numpy as np
 from typing import List, Dict, Optional, Tuple
 from groovescope.core.models import Event, ReferenceGrid, Beat, Subdivision
 
 def mad(data: np.ndarray) -> float:
-    """Median Absolute Deviation"""
+    """Desviación absoluta mediana (MAD). / Median Absolute Deviation (MAD)."""
     if len(data) == 0:
         return 0.0
     med = np.median(data)
@@ -11,6 +13,7 @@ def mad(data: np.ndarray) -> float:
 
 def compute_microtiming(events: List[Event], grid: ReferenceGrid) -> List[Dict]:
     """
+    Asigna eventos a la subdivisión o pulso más cercano y calcula delta_t y fase normalizada. /
     Assigns events to the nearest subdivision or beat and calculates delta_t and phase.
     """
     results = []
@@ -55,8 +58,8 @@ def compute_microtiming(events: List[Event], grid: ReferenceGrid) -> List[Dict]:
 
 def compute_swing_ratio(events: List[Event], grid: ReferenceGrid) -> Dict:
     """
-    Computes swing ratio for paired subdivisions (e.g., 8th notes).
-    r = d1 / d2
+    Calcula el ratio de swing para pares de subdivisiones (p. ej., corcheas): r = d1 / (d1 + d2). /
+    Computes swing ratio for paired subdivisions (e.g., 8th notes): r = d1 / (d1 + d2).
     """
     # Group events by their assigned beats
     # For a naive 8th note swing: we need the downbeat (on-beat) and the off-beat event.
@@ -90,9 +93,8 @@ def compute_swing_ratio(events: List[Event], grid: ReferenceGrid) -> Dict:
 
 def compute_relational_timing(events_a: List[Event], events_b: List[Event], max_distance: float = 0.1) -> Dict:
     """
-    E.g., Bass relative to Kick.
-    For each event in A, find the closest event in B within max_distance.
-    delta = t_B - t_A
+    Tiempo relacional entre pistas (p. ej., bajo respecto del bombo): delta = t_B - t_A dentro de max_distance. /
+    Relational timing between tracks (e.g., bass relative to kick): delta = t_B - t_A within max_distance.
     """
     deltas = []
     times_b = np.array([e.time for e in events_b])
@@ -119,8 +121,8 @@ def compute_relational_timing(events_a: List[Event], events_b: List[Event], max_
 
 def compare_performances(track_a_events: List[Event], track_b_events: List[Event], grid: ReferenceGrid) -> Dict:
     """
-    Compares two performance takes (e.g. Take A vs Take B) against the reference grid.
-    Returns delta median offset, delta MAD (tightness difference), and comparison metrics.
+    Compara dos tomas (Toma A vs. Toma B) frente a la cuadrícula de referencia y devuelve diferencias de mediana y MAD. /
+    Compares two performance takes (e.g. Take A vs Take B) against the reference grid and returns median and MAD diffs.
     """
     res_a = compute_microtiming(track_a_events, grid)
     res_b = compute_microtiming(track_b_events, grid)

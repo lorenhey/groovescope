@@ -1,3 +1,5 @@
+"""Carga de archivos MIDI con conversión de ticks a segundos y mapa de tempo. / MIDI file loading with tick-to-second conversion and tempo map extraction."""
+
 import mido
 from typing import List, Dict, Tuple
 from groovescope.core.models import Event, EventProvenance, Track, TrackRole, ReferenceGrid, Beat

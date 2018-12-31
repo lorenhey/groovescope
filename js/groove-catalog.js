@@ -12,15 +12,19 @@
     {
       id: 'j-dilla-drunken-pocket',
       name: 'J Dilla / Questlove — Pocket arrastrado',
+      nameEn: 'J Dilla / Questlove — Laid-back pocket',
       style: 'Neo-Soul / Hip-Hop (92 BPM)',
+      styleEn: 'Neo-Soul / Hip-Hop (92 BPM)',
       bpm: 92.0,
       loopBars: 2,
       beatsPerBar: 4,
       description: 'Patrón sintético con caja desplazada detrás del pulso (+24.5 ms nominales), bombo levemente anticipado (-6 ms), bajo detrás del bombo (+11 ms) y hi-hat con swing fluctuante entre 58% y 61%.',
+      descriptionEn: 'Synthetic pattern with snare shifted behind the beat (+24.5 ms nominal), kick slightly ahead (-6 ms), bass behind kick (+11 ms), and hi-hat with fluctuating swing between 58% and 61%.',
       tracks: [
         {
           role: 'kick',
           name: 'Bombo (Kick)',
+          nameEn: 'Kick',
           nominalOffsetMs: -6.0,
           jitterMadMs: 2.8,
           events: [
@@ -34,6 +38,7 @@
         {
           role: 'snare',
           name: 'Caja (Snare)',
+          nameEn: 'Snare',
           nominalOffsetMs: 24.5,
           jitterMadMs: 4.2,
           events: [
@@ -46,6 +51,7 @@
         {
           role: 'hihat',
           name: 'Hi-Hat (Swing)',
+          nameEn: 'Hi-Hat (Swing)',
           nominalOffsetMs: 3.0,
           jitterMadMs: 3.5,
           events: [
@@ -70,6 +76,7 @@
         {
           role: 'bass',
           name: 'Bajo (Sub-Bass)',
+          nameEn: 'Bass (Sub-Bass)',
           nominalOffsetMs: 11.0,
           jitterMadMs: 3.0,
           events: [
@@ -84,15 +91,19 @@
     {
       id: 'clyde-stubblefield-funky-drummer',
       name: 'Clyde Stubblefield — Funky Drummer',
+      nameEn: 'Clyde Stubblefield — Funky Drummer',
       style: 'Funk clásico (98 BPM)',
+      styleEn: 'Classic Funk (98 BPM)',
       bpm: 98.0,
       loopBars: 2,
       beatsPerBar: 4,
       description: 'Modelo de patrón funk ajustado: bombo próximo al pulso (+1.5 ms), caja en backbeat con retardo acotado (+5.8 ms) y notas fantasma en semicorcheas, hi-hat con swing sutil al 54:46.',
+      descriptionEn: 'Tight funk pattern model: kick close to the pulse (+1.5 ms), backbeat snare with controlled delay (+5.8 ms) and 16th-note ghost notes, hi-hat with subtle 54:46 swing.',
       tracks: [
         {
           role: 'kick',
           name: 'Bombo (Kick)',
+          nameEn: 'Kick',
           nominalOffsetMs: 1.5,
           jitterMadMs: 1.2,
           events: [
@@ -107,6 +118,7 @@
         {
           role: 'snare',
           name: 'Caja y ghost notes',
+          nameEn: 'Snare & ghost notes',
           nominalOffsetMs: 5.8,
           jitterMadMs: 2.1,
           events: [
@@ -124,6 +136,7 @@
         {
           role: 'hihat',
           name: 'Hi-Hat (54:46)',
+          nameEn: 'Hi-Hat (54:46)',
           nominalOffsetMs: 0.5,
           jitterMadMs: 1.5,
           events: [
@@ -148,6 +161,7 @@
         {
           role: 'bass',
           name: 'Bajo Funk',
+          nameEn: 'Funk Bass',
           nominalOffsetMs: 3.5,
           jitterMadMs: 1.8,
           events: [
@@ -163,15 +177,19 @@
     {
       id: 'john-bonham-levee-breaks',
       name: 'John Bonham — When The Levee Breaks',
+      nameEn: 'John Bonham — When The Levee Breaks',
       style: 'Rock lento / Backbeat arrastrado (71 BPM)',
+      styleEn: 'Slow Rock / Laid-back backbeat (71 BPM)',
       bpm: 71.0,
       loopBars: 2,
       beatsPerBar: 4,
       description: 'Tempo lento de 71 BPM (T_beat = 845 ms) con caja sostenida muy detrás del pulso (+28.5 ms, fase φ ≈ +0.034), bombo levemente atrás (+3.5 ms) y subdivisión binaria recta (50:50).',
+      descriptionEn: 'Slow 71 BPM tempo (T_beat = 845 ms) with sustained snare well behind the beat (+28.5 ms, phase φ ≈ +0.034), kick slightly behind (+3.5 ms), and straight binary subdivision (50:50).',
       tracks: [
         {
           role: 'kick',
           name: 'Bombo (Kick)',
+          nameEn: 'Kick',
           nominalOffsetMs: 3.5,
           jitterMadMs: 2.0,
           events: [
@@ -186,6 +204,7 @@
         {
           role: 'snare',
           name: 'Caja (Snare)',
+          nameEn: 'Snare',
           nominalOffsetMs: 28.5,
           jitterMadMs: 3.5,
           events: [
@@ -198,6 +217,7 @@
         {
           role: 'hihat',
           name: 'Hi-Hat (Recto)',
+          nameEn: 'Hi-Hat (Straight)',
           nominalOffsetMs: 0.0,
           jitterMadMs: 2.2,
           events: [
@@ -222,6 +242,7 @@
         {
           role: 'bass',
           name: 'Bajo (Rock)',
+          nameEn: 'Rock Bass',
           nominalOffsetMs: 14.0,
           jitterMadMs: 2.8,
           events: [
@@ -236,15 +257,19 @@
     {
       id: 'hard-bop-jazz-swing',
       name: 'Hard Bop — Swing ternario acústico',
+      nameEn: 'Hard Bop — Acoustic triplet swing',
       style: 'Jazz acústico (144 BPM)',
+      styleEn: 'Acoustic Jazz (144 BPM)',
       bpm: 144.0,
       loopBars: 2,
       beatsPerBar: 4,
       description: 'Trío de jazz a 144 BPM: contrabajo walking anticipado respecto del pulso (-10.5 ms), bombo suave en negras (-2 ms) y platillo con subdivisión ternaria cercana al tresillo (66.7:33.3).',
+      descriptionEn: 'Jazz trio at 144 BPM: walking upright bass ahead of the beat (-10.5 ms), feathered quarter-note kick (-2 ms), and ride/hi-hat with ternary subdivision near triplet (66.7:33.3).',
       tracks: [
         {
           role: 'kick',
           name: 'Bombo (Feathered)',
+          nameEn: 'Kick (Feathered)',
           nominalOffsetMs: -2.0,
           jitterMadMs: 1.5,
           events: [
@@ -261,6 +286,7 @@
         {
           role: 'snare',
           name: 'Caja (Comping)',
+          nameEn: 'Snare (Comping)',
           nominalOffsetMs: 4.0,
           jitterMadMs: 2.5,
           events: [
@@ -273,6 +299,7 @@
         {
           role: 'hihat',
           name: 'Ride / Hi-Hat (66:34)',
+          nameEn: 'Ride / Hi-Hat (66:34)',
           nominalOffsetMs: 0.0,
           jitterMadMs: 1.4,
           events: [
@@ -297,6 +324,7 @@
         {
           role: 'bass',
           name: 'Contrabajo (Walking)',
+          nameEn: 'Upright Bass (Walking)',
           nominalOffsetMs: -10.5,
           jitterMadMs: 2.0,
           events: [
@@ -315,15 +343,19 @@
     {
       id: 'robotic-quantized-grid',
       name: 'Referencia cuantizada (Grid estricto)',
+      nameEn: 'Quantized reference (Strict grid)',
       style: 'Secuenciador cuantizado (120 BPM)',
+      styleEn: 'Quantized sequencer (120 BPM)',
       bpm: 120.0,
       loopBars: 2,
       beatsPerBar: 4,
       description: 'Referencia de desviación nula (0.0 ms en todos los eventos, MAD = 0.0 ms, swing 50:50). Útil como línea de base para contrastar desplazamientos sistemáticos y dispersión.',
+      descriptionEn: 'Zero-offset reference (0.0 ms on all events, MAD = 0.0 ms, 50:50 swing). Useful as a baseline to contrast systematic offsets and dispersion.',
       tracks: [
         {
           role: 'kick',
           name: 'Bombo (Grid)',
+          nameEn: 'Kick (Grid)',
           nominalOffsetMs: 0.0,
           jitterMadMs: 0.0,
           events: [
@@ -336,6 +368,7 @@
         {
           role: 'snare',
           name: 'Caja (Grid)',
+          nameEn: 'Snare (Grid)',
           nominalOffsetMs: 0.0,
           jitterMadMs: 0.0,
           events: [
@@ -348,6 +381,7 @@
         {
           role: 'hihat',
           name: 'Hi-Hat (50:50)',
+          nameEn: 'Hi-Hat (50:50)',
           nominalOffsetMs: 0.0,
           jitterMadMs: 0.0,
           events: [
@@ -372,6 +406,7 @@
         {
           role: 'bass',
           name: 'Bajo (Grid)',
+          nameEn: 'Bass (Grid)',
           nominalOffsetMs: 0.0,
           jitterMadMs: 0.0,
           events: [

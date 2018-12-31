@@ -1,3 +1,5 @@
+"""Generador de patrones de audio sintéticos con desfases conocidos para pruebas. / Synthetic audio groove generator with known offsets for validation."""
+
 import numpy as np
 import soundfile as sf
 import os
@@ -16,9 +18,8 @@ def generate_synthetic_groove(
     sr: int = 44100
 ) -> np.ndarray:
     """
-    Generates a synthetic drum loop:
-    - Kick on 1 and 3
-    - Snare on 2 and 4, delayed by snare_lag_ms
+    Genera un bucle sintético de batería (bombo en 1 y 3; caja en 2 y 4 desplazada snare_lag_ms). /
+    Generates a synthetic drum loop (kick on 1 and 3; snare on 2 and 4 shifted by snare_lag_ms).
     """
     beat_sec = 60.0 / bpm
     total_sec = duration_beats * beat_sec

@@ -1,3 +1,5 @@
+"""Modelos de datos de eventos, cuadrícula de referencia, pistas e interpretaciones. / Data models for events, reference grids, tracks, and performances."""
+
 import enum
 from dataclasses import dataclass, field
 from typing import List, Optional, Dict, Any

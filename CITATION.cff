@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "If you use this software in your research, please cite it as below."
+message: "Si utilizás este software en tu investigación o trabajo técnico, citalo como se indica a continuación. / If you use this software in your research, please cite it as below."
 authors:
-- family-names: "Loren"
-  given-names: "Loren"
+  - name: "groovescope contributors"
 title: "Groovescope"
-version: 2.0.0
+abstract: "Herramienta en Python para medir microtiming, swing ratio y desfase temporal entre pistas en audio y MIDI. / Python tool for measuring microtiming, swing ratio, and inter-track timing in audio and MIDI."
+version: 1.1.0
 license: CC0-1.0
-date-released: 2026-09-16
+date-released: 2018-12-31
 url: "https://github.com/lorenhey/groovescope"

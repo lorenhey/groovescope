@@ -1,3 +1,5 @@
+"""Carga de audio, detección de ataques y seguimiento de pulso mediante librosa. / Audio loading, onset detection, and beat tracking via librosa."""
+
 import abc
 import numpy as np
 import librosa

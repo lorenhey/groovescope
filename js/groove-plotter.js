@@ -52,7 +52,7 @@
     /**
      * Renders HiDPI multi-track microtiming raster on Canvas 2D.
      */
-    renderRaster: function (canvas, pattern, activeBeatIdx = -1) {
+    renderRaster: function (canvas, pattern, activeBeatIdx = -1, lang = 'es') {
       if (!canvas || !pattern) return;
       const INK = getThemeInk();
 
@@ -80,8 +80,9 @@
       // Measure longest track label so it never clips
       ctx.font = 'bold 12px Georgia, "Palatino Linotype", serif';
       let maxLabelW = 0;
+      const getTrackLabel = (tr) => (lang === 'en' && tr.nameEn) ? tr.nameEn : tr.name;
       tracks.forEach(tr => {
-        const w = ctx.measureText(tr.name).width;
+        const w = ctx.measureText(getTrackLabel(tr)).width;
         if (w > maxLabelW) maxLabelW = w;
       });
 
@@ -188,7 +189,7 @@
         ctx.fillStyle = INK.text;
         ctx.font = 'bold 12px Georgia, "Palatino Linotype", serif';
         ctx.textAlign = 'right';
-        ctx.fillText(tr.name, leftPad - 12, yCenter + 4);
+        ctx.fillText(getTrackLabel(tr), leftPad - 12, yCenter + 4);
 
         let lastLabelX = -1000;
 
@@ -257,10 +258,13 @@
     /**
      * Renders SVG microtiming offset histogram (ms) with median & MAD band.
      */
-    renderDistribution: function (container, deltasMs, title = 'Distribución') {
+    renderDistribution: function (container, deltasMs, title = 'Distribución', lang = 'es') {
       if (!container) return;
       if (!deltasMs || deltasMs.length === 0) {
-        container.innerHTML = '<p class="plot-empty">Sin eventos registrados en esta pista.</p>';
+        const emptyMsg = lang === 'en'
+          ? 'No events recorded on this track.'
+          : 'Sin eventos registrados en esta pista.';
+        container.innerHTML = `<p class="plot-empty">${emptyMsg}</p>`;
         return;
       }
 
@@ -369,10 +373,14 @@
     /**
      * Renders SVG swing ratio evolution r = d1 / (d1 + d2) across subdivision pairs.
      */
-    renderSwingEvolution: function (container, swingData) {
+    renderSwingEvolution: function (container, swingData, lang = 'es') {
       if (!container) return;
+      const isEn = lang === 'en';
       if (!swingData || !swingData.ratios || swingData.ratios.length === 0) {
-        container.innerHTML = '<p class="plot-empty">Sin pares suficientes de subdivisiones para estimar swing.</p>';
+        const emptyMsg = isEn
+          ? 'Not enough subdivision pairs to estimate swing.'
+          : 'Sin pares suficientes de subdivisiones para estimar swing.';
+        container.innerHTML = `<p class="plot-empty">${emptyMsg}</p>`;
         return;
       }
 
@@ -402,21 +410,26 @@
       const monoFont = "'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', monospace";
       const serifFont = "Georgia, 'Palatino Linotype', serif";
 
-      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Evolución del ratio de swing">`;
+      const ariaLabel = isEn ? 'Swing ratio evolution' : 'Evolución del ratio de swing';
+      const headerTitle = isEn
+        ? 'Swing ratio per pair — r = d₁ / (d₁ + d₂)'
+        : 'Ratio de swing por par — r = d₁ / (d₁ + d₂)';
+      const medLabel = isEn ? 'Median' : 'Mediana';
+      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="${ariaLabel}">`;
       svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="${INK.paper}" />`;
 
       // Header
-      svg += `<text x="${padL}" y="20" fill="${INK.text}" font-size="13" font-weight="bold" font-family="${serifFont}">Ratio de swing por par — r = d₁ / (d₁ + d₂)</text>`;
-      svg += `<text x="${w - padR}" y="20" fill="${INK.muted}" font-size="10.5" text-anchor="end" font-family="${monoFont}">Mediana: ${(swingData.medianRatio * 100).toFixed(1)}% · MAD: ${(swingData.madRatio * 100).toFixed(2)}%</text>`;
+      svg += `<text x="${padL}" y="20" fill="${INK.text}" font-size="13" font-weight="bold" font-family="${serifFont}">${headerTitle}</text>`;
+      svg += `<text x="${w - padR}" y="20" fill="${INK.muted}" font-size="10.5" text-anchor="end" font-family="${monoFont}">${medLabel}: ${(swingData.medianRatio * 100).toFixed(1)}% · MAD: ${(swingData.madRatio * 100).toFixed(2)}%</text>`;
 
       // Frame
       svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${INK.frame}" stroke-width="1" />`;
 
       // Reference horizontal lines
       const refs = [
-        { val: 0.50, label: '50.0% recto', color: INK.barLine },
+        { val: 0.50, label: isEn ? '50.0% straight' : '50.0% recto', color: INK.barLine },
         { val: 0.57, label: '57.0% pocket', color: INK.ahead },
-        { val: 0.667, label: '66.7% tresillo', color: INK.behind }
+        { val: 0.667, label: isEn ? '66.7% triplet' : '66.7% tresillo', color: INK.behind }
       ];
 
       refs.forEach(ref => {
@@ -444,7 +457,10 @@
         svg += `<text x="${px.toFixed(1)}" y="${padT + plotH + 16}" fill="${INK.muted}" font-size="10" text-anchor="middle" font-family="${monoFont}">${i + 1}</text>`;
       }
 
-      svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${h - 6}" fill="${INK.muted}" font-size="10.5" text-anchor="middle" font-family="${serifFont}">Par consecutivo de subdivisiones en el ciclo (Hi-Hat)</text>`;
+      const xAxisTitle = isEn
+        ? 'Consecutive subdivision pair in loop (Hi-Hat)'
+        : 'Par consecutivo de subdivisiones en el ciclo (Hi-Hat)';
+      svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${h - 6}" fill="${INK.muted}" font-size="10.5" text-anchor="middle" font-family="${serifFont}">${xAxisTitle}</text>`;
 
       svg += '</svg>';
       container.innerHTML = svg;

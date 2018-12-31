@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>groovescope — Microtiming, swing y relaciones temporales</title>
-  <meta name="description" content="Instrumento abierto para medir, visualizar y comparar microtiming, fase normalizada, ratio de swing y tiempo relacional entre instrumentos.">
+  <meta name="description" content="Instrumento abierto para medir, visualizar y comparar microtiming, fase normalizada, ratio de swing y tiempo relacional entre instrumentos. / Open instrument for measuring, visualizing, and comparing microtiming, normalized phase, swing ratio, and inter-instrumental relational timing.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Cline x1='8' y1='6' x2='8' y2='26' stroke='%23888888' stroke-width='2'/%3E%3Cline x1='16' y1='6' x2='16' y2='26' stroke='%23000000' stroke-width='2'/%3E%3Cline x1='24' y1='6' x2='24' y2='26' stroke='%23888888' stroke-width='2'/%3E%3Ccircle cx='20' cy='16' r='4' fill='%23b00020'/%3E%3C/svg%3E">
   <script>
     (function () {
@@ -15,8 +15,11 @@
         } else {
           document.documentElement.dataset.theme = 'system';
         }
+        var l = localStorage.getItem('groovescope-lang');
+        document.documentElement.lang = (l === 'en') ? 'en' : 'es';
       } catch (e) {
         document.documentElement.dataset.theme = 'system';
+        document.documentElement.lang = 'es';
       }
     })();
   </script>
@@ -27,27 +30,34 @@
   <div class="page-shell">
 
     <!-- Left Document Index -->
-    <aside class="doc-index" aria-label="Índice del documento">
+    <aside class="doc-index" data-i18n-aria="nav.aria" aria-label="Índice del documento">
       <p class="index-title">groovescope</p>
-      <p class="index-meta">v2.0.0 · CC0-1.0</p>
+      <p class="index-meta">v1.1.0 · CC0-1.0</p>
+      <div class="lang-control">
+        <span class="theme-label" id="lang-label" data-i18n="lang.label">Idioma</span>
+        <div class="theme-group" role="group" aria-labelledby="lang-label">
+          <button type="button" class="theme-btn is-active" data-lang-choice="es" aria-pressed="true">ES</button>
+          <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
       <div class="theme-control">
-        <span class="theme-label" id="theme-label">Tema</span>
+        <span class="theme-label" id="theme-label" data-i18n="theme.label">Tema</span>
         <div class="theme-group" role="group" aria-labelledby="theme-label">
-          <button type="button" class="theme-btn is-active" data-theme-choice="system" aria-pressed="true">Sistema</button>
-          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
-          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Claro</button>
+          <button type="button" class="theme-btn is-active" data-theme-choice="system" aria-pressed="true" data-i18n="theme.system">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" data-i18n="theme.dark">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" data-i18n="theme.light">Claro</button>
         </div>
       </div>
       <ol class="index-nav">
-        <li><a href="#microscopio"><span class="index-num">1.</span>Raster y controles</a></li>
-        <li><a href="#distribuciones"><span class="index-num">2.</span>Distribuciones y tiempo relacional</a></li>
-        <li><a href="#swing"><span class="index-num">3.</span>Ratio de swing</a></li>
-        <li><a href="#comparador"><span class="index-num">4.</span>Comparación A / B</a></li>
-        <li><a href="#definiciones"><span class="index-num">5.</span>Definiciones y CLI Python</a></li>
+        <li><a href="#microscopio"><span class="index-num">1.</span><span data-i18n="nav.s1">Raster y controles</span></a></li>
+        <li><a href="#distribuciones"><span class="index-num">2.</span><span data-i18n="nav.s2">Distribuciones y tiempo relacional</span></a></li>
+        <li><a href="#swing"><span class="index-num">3.</span><span data-i18n="nav.s3">Ratio de swing</span></a></li>
+        <li><a href="#comparador"><span class="index-num">4.</span><span data-i18n="nav.s4">Comparación A / B</span></a></li>
+        <li><a href="#definiciones"><span class="index-num">5.</span><span data-i18n="nav.s5">Definiciones y CLI Python</span></a></li>
       </ol>
       <div class="index-links">
-        <a href="https://github.com/lorenhey/groovescope" target="_blank" rel="noopener noreferrer">Código en GitHub</a>
-        <a href="LICENSE">Licencia (CC0 1.0)</a>
+        <a href="https://github.com/lorenhey/groovescope" target="_blank" rel="noopener noreferrer" data-i18n="links.github">Código en GitHub</a>
+        <a href="LICENSE" data-i18n="links.license">Licencia (CC0 1.0)</a>
         <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">creativecommons.org/zero</a>
       </div>
     </aside>
@@ -57,57 +67,57 @@
 
       <header class="doc-header">
         <h1>groovescope</h1>
-        <p class="doc-subtitle">
+        <p class="doc-subtitle" data-i18n="header.subtitle">
           Instrumento de medición y estudio de microtiming, fase normalizada, swing y organización temporal en interpretaciones musicales.
         </p>
-        <blockquote class="doc-epigraph">
+        <blockquote class="doc-epigraph" data-i18n="header.epigraph">
           Estar fuera del grid no significa estar mal; muchas veces, eso es justamente el groove. El grid actúa como referencia geométrica temporal, no como juez.
         </blockquote>
-        <p class="doc-meta-line">
+        <p class="doc-meta-line" data-i18n-html="header.meta">
           Esta página ejecuta el motor sintético Web Audio y los estimadores en JavaScript sin servidor. El análisis de archivos reales (WAV, FLAC, AIFF, MIDI) corre localmente mediante la CLI y la interfaz de escritorio en Python incluidas en el <a href="https://github.com/lorenhey/groovescope" target="_blank" rel="noopener noreferrer">repositorio</a>.
         </p>
       </header>
 
       <!-- SECTION 1: Raster & Live Controls -->
       <section id="microscopio" class="doc-section">
-        <h2>1. Microscopio temporal (raster multipista y síntesis)</h2>
-        <p class="section-lead">
+        <h2 data-i18n="s1.title">1. Microscopio temporal (raster multipista y síntesis)</h2>
+        <p class="section-lead" data-i18n-html="s1.lead">
           Seleccioná un patrón de referencia, escuchá el ciclo mediante Web Audio y desplazá el microtiming de caja, bombo o swing de hi-hat para observar el efecto directo en milisegundos y en fracción de pulso (<var>φ</var>).
         </p>
 
         <div class="controls-grid">
           <fieldset class="control-box">
-            <legend>Patrón de estudio y reproducción</legend>
+            <legend data-i18n="s1.patternLegend">Patrón de estudio y reproducción</legend>
 
             <div class="field-row">
-              <label for="preset-select">Patrón rítmico sintético</label>
+              <label for="preset-select" data-i18n="s1.presetLabel">Patrón rítmico sintético</label>
               <select id="preset-select" class="native-select"></select>
             </div>
 
             <p id="preset-description" class="preset-note"></p>
 
             <div class="action-bar">
-              <button type="button" id="btn-play" class="btn btn-primary" aria-pressed="false">Reproducir</button>
-              <button type="button" id="btn-stop" class="btn">Detener</button>
-              <button type="button" id="btn-reset-preset" class="btn">Restablecer</button>
+              <button type="button" id="btn-play" class="btn btn-primary" aria-pressed="false" data-i18n="s1.play">Reproducir</button>
+              <button type="button" id="btn-stop" class="btn" data-i18n="s1.stop">Detener</button>
+              <button type="button" id="btn-reset-preset" class="btn" data-i18n="s1.reset">Restablecer</button>
               <span id="playback-status" class="playback-status">Detenido</span>
             </div>
 
-            <div class="mute-list" aria-label="Silenciar canales de síntesis">
-              <label><input type="checkbox" id="mute-kick"> Silenciar bombo</label>
-              <label><input type="checkbox" id="mute-snare"> Silenciar caja</label>
-              <label><input type="checkbox" id="mute-hihat"> Silenciar hi-hat</label>
-              <label><input type="checkbox" id="mute-bass"> Silenciar bajo</label>
-              <label><input type="checkbox" id="mute-click" checked> Silenciar claqueta</label>
+            <div class="mute-list" data-i18n-aria="s1.muteAria" aria-label="Silenciar canales de síntesis">
+              <label><input type="checkbox" id="mute-kick"> <span data-i18n="s1.muteKick">Silenciar bombo</span></label>
+              <label><input type="checkbox" id="mute-snare"> <span data-i18n="s1.muteSnare">Silenciar caja</span></label>
+              <label><input type="checkbox" id="mute-hihat"> <span data-i18n="s1.muteHihat">Silenciar hi-hat</span></label>
+              <label><input type="checkbox" id="mute-bass"> <span data-i18n="s1.muteBass">Silenciar bajo</span></label>
+              <label><input type="checkbox" id="mute-click" checked> <span data-i18n="s1.muteClick">Silenciar claqueta</span></label>
             </div>
           </fieldset>
 
           <fieldset class="control-box">
-            <legend>Ajustes de microtiming en vivo</legend>
+            <legend data-i18n="s1.liveLegend">Ajustes de microtiming en vivo</legend>
 
             <div class="slider-row">
               <div class="slider-header">
-                <label for="slider-tempo">Tempo local</label>
+                <label for="slider-tempo" data-i18n="s1.tempo">Tempo local</label>
                 <span id="val-tempo" class="slider-val">92 BPM</span>
               </div>
               <input type="range" id="slider-tempo" min="50" max="180" step="1" value="92">
@@ -115,7 +125,7 @@
 
             <div class="slider-row">
               <div class="slider-header">
-                <label for="slider-snare-offset">Desfase de caja (snare)</label>
+                <label for="slider-snare-offset" data-i18n="s1.snareOffset">Desfase de caja (snare)</label>
                 <span id="val-snare-offset" class="slider-val">+24.5 ms</span>
               </div>
               <input type="range" id="slider-snare-offset" min="-30" max="40" step="0.5" value="24.5">
@@ -123,7 +133,7 @@
 
             <div class="slider-row">
               <div class="slider-header">
-                <label for="slider-kick-offset">Desfase de bombo (kick)</label>
+                <label for="slider-kick-offset" data-i18n="s1.kickOffset">Desfase de bombo (kick)</label>
                 <span id="val-kick-offset" class="slider-val">−6.0 ms</span>
               </div>
               <input type="range" id="slider-kick-offset" min="-25" max="25" step="0.5" value="-6.0">
@@ -131,61 +141,61 @@
 
             <div class="slider-row">
               <div class="slider-header">
-                <label for="slider-swing">Swing de hi-hat (fracción d₁)</label>
+                <label for="slider-swing" data-i18n="s1.swing">Swing de hi-hat (fracción d₁)</label>
                 <span id="val-swing" class="slider-val">59%</span>
               </div>
               <input type="range" id="slider-swing" min="50" max="72" step="1" value="59">
             </div>
 
             <div class="export-bar">
-              <button type="button" id="btn-export-json" class="btn">Exportar resumen JSON</button>
-              <button type="button" id="btn-export-csv" class="btn">Exportar eventos CSV</button>
+              <button type="button" id="btn-export-json" class="btn" data-i18n="s1.exportJson">Exportar resumen JSON</button>
+              <button type="button" id="btn-export-csv" class="btn" data-i18n="s1.exportCsv">Exportar eventos CSV</button>
             </div>
           </fieldset>
         </div>
 
         <figure class="plate-figure">
           <div class="plate-frame">
-            <canvas id="raster-canvas" width="900" height="330" aria-label="Raster temporal multipista de eventos frente a la cuadrícula"></canvas>
+            <canvas id="raster-canvas" width="900" height="330" data-i18n-aria="s1.rasterAria" aria-label="Raster temporal multipista de eventos frente a la cuadrícula"></canvas>
           </div>
           <figcaption class="plate-caption">
-            <span>Figura 1. Posición nominal (marca vertical corta) y ataque real por pista en dos compases de 4/4.</span>
+            <span data-i18n="s1.fig1Caption">Figura 1. Posición nominal (marca vertical corta) y ataque real por pista en dos compases de 4/4.</span>
             <span class="legend-inline">
-              <span><span class="swatch swatch-ahead"></span>Anticipado (&lt; −3 ms)</span>
-              <span><span class="swatch swatch-pocket"></span>Sobre el pulso (±3 ms)</span>
-              <span><span class="swatch swatch-behind"></span>Retrasado (&gt; +3 ms)</span>
-              <span><span class="swatch swatch-accent"></span>Cursor de reproducción</span>
+              <span><span class="swatch swatch-ahead"></span><span data-i18n="s1.legendAhead">Anticipado (&lt; −3 ms)</span></span>
+              <span><span class="swatch swatch-pocket"></span><span data-i18n="s1.legendPocket">Sobre el pulso (±3 ms)</span></span>
+              <span><span class="swatch swatch-behind"></span><span data-i18n="s1.legendBehind">Retrasado (&gt; +3 ms)</span></span>
+              <span><span class="swatch swatch-accent"></span><span data-i18n="s1.legendPlayhead">Cursor de reproducción</span></span>
             </span>
           </figcaption>
         </figure>
 
-        <h3>Resumen cuantitativo por pista</h3>
+        <h3 data-i18n="s1.summaryTitle">Resumen cuantitativo por pista</h3>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Pista</th>
+                <th data-i18n="tbl.track">Pista</th>
                 <th class="num">n</th>
-                <th class="num">Mediana Δt (ms)</th>
+                <th class="num" data-i18n="tbl.medianDt">Mediana Δt (ms)</th>
                 <th class="num">MAD (ms)</th>
                 <th class="num">σ<sub>MAD</sub> (ms)</th>
-                <th class="num">Fase mediana (φ)</th>
-                <th>Posición respecto al grid</th>
+                <th class="num" data-i18n="tbl.medianPhase">Fase mediana (φ)</th>
+                <th data-i18n="tbl.placement">Posición respecto al grid</th>
               </tr>
             </thead>
             <tbody id="timing-summary-body"></tbody>
             <tfoot id="timing-summary-foot"></tfoot>
           </table>
         </div>
-        <p class="table-note">
+        <p class="table-note" data-i18n="s1.tableNote">
           Referencia geométrica: cuadrícula binaria recta de semicorcheas (1/16) al tempo local. Cuando una pista tiene swing (por ejemplo el hi-hat al 59%), las corcheas débiles caen desplazadas respecto a la cuadrícula recta y elevan la MAD contra ese grid; el análisis de swing (sección 3) separa esa asimetría sistemática de la variabilidad aleatoria.
         </p>
       </section>
 
       <!-- SECTION 2: Distributions & Relational Timing -->
       <section id="distribuciones" class="doc-section">
-        <h2>2. Distribuciones de microtiming y tiempo relacional</h2>
-        <p class="section-lead">
+        <h2 data-i18n="s2.title">2. Distribuciones de microtiming y tiempo relacional</h2>
+        <p class="section-lead" data-i18n="s2.lead1">
           Histogramas de desfase respecto a la cuadrícula de referencia por instrumento (línea vertical punteada en 0 ms, banda sombreada en mediana ± MAD) seguidos por las diferencias entre pares de instrumentos que atacan juntos.
         </p>
 
@@ -196,8 +206,8 @@
           <div id="dist-bass-container" class="plot-box"></div>
         </div>
 
-        <h3>Tiempo relacional inter-instrumental (Δt = t<sub>B</sub> − t<sub>A</sub>)</h3>
-        <p class="section-lead">
+        <h3 data-i18n-html="s2.relTitle">Tiempo relacional inter-instrumental (Δt = t<sub>B</sub> − t<sub>A</sub>)</h3>
+        <p class="section-lead" data-i18n="s2.lead2">
           El ajuste de una sección rítmica depende tanto de la relación entre instrumentos (por ejemplo, el bajo respecto del bombo o la caja respecto del platillo) como de su distancia al pulso abstracto. Se emparejan eventos dentro de una ventana máxima de ±120 ms.
         </p>
         <div id="relational-list-container" class="table-wrap"></div>
@@ -205,8 +215,8 @@
 
       <!-- SECTION 3: Swing Ratio -->
       <section id="swing" class="doc-section">
-        <h2>3. Ratio de swing y elasticidad temporal</h2>
-        <p class="section-lead">
+        <h2 data-i18n="s3.title">3. Ratio de swing y elasticidad temporal</h2>
+        <p class="section-lead" data-i18n="s3.lead">
           En interpretaciones humanas el swing rara vez coincide con el tresillo exacto (2:1, o 66.7%). Cambia según tempo, estilo, fraseo y capa instrumental.
         </p>
 
@@ -221,36 +231,36 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Rango de ratio r</th>
-                <th class="num">Proporción d₁ : d₂</th>
-                <th>Referencia estilística habitual (descriptiva)</th>
+                <th data-i18n="s3.thRange">Rango de ratio r</th>
+                <th class="num" data-i18n="s3.thProp">Proporción d₁ : d₂</th>
+                <th data-i18n="s3.thRef">Referencia estilística habitual (descriptiva)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>r ≈ 0.50</td>
                 <td class="num">50 : 50</td>
-                <td>Subdivisión binaria recta (straight).</td>
+                <td data-i18n="s3.r1">Subdivisión binaria recta (straight).</td>
               </tr>
               <tr>
                 <td>0.54 ≤ r ≤ 0.57</td>
                 <td class="num">54 : 46 – 57 : 43</td>
-                <td>Swing ligero de semicorcheas o pocket funk.</td>
+                <td data-i18n="s3.r2">Swing ligero de semicorcheas o pocket funk.</td>
               </tr>
               <tr>
                 <td>0.58 ≤ r ≤ 0.62</td>
                 <td class="num">58 : 42 – 62 : 38</td>
-                <td>Swing intermedio / feel arrastrado (neo-soul, hip-hop).</td>
+                <td data-i18n="s3.r3">Swing intermedio / feel arrastrado (neo-soul, hip-hop).</td>
               </tr>
               <tr>
                 <td>r ≈ 0.667</td>
                 <td class="num">66.7 : 33.3 (2:1)</td>
-                <td>Proporción ternaria equivalente a tresillo.</td>
+                <td data-i18n="s3.r4">Proporción ternaria equivalente a tresillo.</td>
               </tr>
               <tr>
                 <td>r &gt; 0.69</td>
                 <td class="num">&gt; 69 : 31</td>
-                <td>Shuffle acentuado o figura con puntillo.</td>
+                <td data-i18n="s3.r5">Shuffle acentuado o figura con puntillo.</td>
               </tr>
             </tbody>
           </table>
@@ -259,26 +269,26 @@
 
       <!-- SECTION 4: A/B Take Comparison -->
       <section id="comparador" class="doc-section">
-        <h2>4. Comparación entre tomas (A / B)</h2>
-        <p class="section-lead">
+        <h2 data-i18n="s4.title">4. Comparación entre tomas (A / B)</h2>
+        <p class="section-lead" data-i18n-html="s4.lead">
           Contrasta el patrón activo (Toma B, incluyendo tus ajustes de sliders) frente a cualquier otro patrón del catálogo (Toma A). Al expresar el desplazamiento tanto en milisegundos como en fase normalizada (<var>φ</var>), se pueden comparar tomas grabadas a distintos tempos sin distorsión de escala.
         </p>
 
         <fieldset class="control-box" style="margin-bottom: 16px;">
-          <legend>Selección de contraste</legend>
+          <legend data-i18n="s4.legend">Selección de contraste</legend>
           <div class="diff-controls">
             <div class="field-row">
-              <label for="diff-ref-select">Toma A (Referencia)</label>
+              <label for="diff-ref-select" data-i18n="s4.refLabel">Toma A (Referencia)</label>
               <select id="diff-ref-select" class="native-select"></select>
             </div>
             <div class="field-row">
-              <label for="diff-track-select">Pista a comparar</label>
+              <label for="diff-track-select" data-i18n="s4.trackLabel">Pista a comparar</label>
               <select id="diff-track-select" class="native-select">
-                <option value="snare" selected>Caja (Snare)</option>
-                <option value="kick">Bombo (Kick)</option>
-                <option value="hihat">Hi-Hat</option>
-                <option value="bass">Bajo (Bass)</option>
-                <option value="all">Todas las pistas combinadas</option>
+                <option value="snare" selected data-i18n="track.snare">Caja (Snare)</option>
+                <option value="kick" data-i18n="track.kick">Bombo (Kick)</option>
+                <option value="hihat" data-i18n="track.hihat">Hi-Hat</option>
+                <option value="bass" data-i18n="track.bass">Bajo (Bass)</option>
+                <option value="all" data-i18n="track.all">Todas las pistas combinadas</option>
               </select>
             </div>
           </div>
@@ -289,14 +299,14 @@
 
       <!-- SECTION 5: Definitions & Python CLI -->
       <section id="definiciones" class="doc-section">
-        <h2>5. Definiciones matemáticas y uso desde Python / CLI</h2>
-        <p class="section-lead">
+        <h2 data-i18n="s5.title">5. Definiciones matemáticas y uso desde Python / CLI</h2>
+        <p class="section-lead" data-i18n-html="s5.lead">
           Definiciones implementadas de forma coherente tanto en el paquete Python (<code>groovescope.core.metrics</code>) como en el motor del navegador (<code>js/groove-engine.js</code>).
         </p>
 
         <dl class="formula-list">
-          <dt>Desfase temporal y fase normalizada</dt>
-          <dd>
+          <dt data-i18n="s5.dt1">Desfase temporal y fase normalizada</dt>
+          <dd data-i18n-html="s5.dd1">
             Para un ataque detectado u observado en <var>t<sub>i</sub></var>, su referencia de cuadrícula más cercana <var>t</var><sub>ref,<var>i</var></sub> y la duración local del pulso <var>T</var><sub>beat</sub>:
             <span class="eq-line">
               Δ<var>t<sub>i</sub></var> = <var>t<sub>i</sub></var> − <var>t</var><sub>ref,<var>i</var></sub>
@@ -307,8 +317,8 @@
             Un signo positivo (Δ<var>t</var> &gt; 0) indica un ataque posterior a la referencia (<em>behind / laid-back</em>); un signo negativo (Δ<var>t</var> &lt; 0) indica un ataque anterior (<em>ahead / push</em>). La fase <var>φ</var> permite comparar 20 ms a 60 BPM (<var>φ</var> = +0.020) con 20 ms a 150 BPM (<var>φ</var> = +0.050).
           </dd>
 
-          <dt>Estadística robusta: mediana y MAD</dt>
-          <dd>
+          <dt data-i18n="s5.dt2">Estadística robusta: mediana y MAD</dt>
+          <dd data-i18n-html="s5.dd2">
             La media y la desviación estándar se alteran ante redobles, <em>flams</em>, notas fantasma o distribuciones bimodales. Se emplea la mediana y la desviación absoluta mediana (MAD):
             <span class="eq-line">
               MAD = mediana(|Δ<var>t<sub>i</sub></var> − mediana(Δ<var>t</var>)|)
@@ -317,8 +327,8 @@
             </span>
           </dd>
 
-          <dt>Ratio de swing</dt>
-          <dd>
+          <dt data-i18n="s5.dt3">Ratio de swing</dt>
+          <dd data-i18n-html="s5.dd3">
             Para dos intervalos entre ataques consecutivos (IOI) <var>d</var><sub>1</sub> y <var>d</var><sub>2</sub> que conforman un pulso:
             <span class="eq-line">
               <var>r</var> =
@@ -326,8 +336,8 @@
             </span>
           </dd>
 
-          <dt>Tiempo relacional inter-instrumental</dt>
-          <dd>
+          <dt data-i18n="s5.dt4">Tiempo relacional inter-instrumental</dt>
+          <dd data-i18n-html="s5.dd4">
             Para cada ataque <var>t</var><sub>A</sub> de la pista A y el ataque más próximo <var>t</var><sub>B</sub> de la pista B dentro de una ventana de coincidencia:
             <span class="eq-line">
               Δ<var>t</var><sub>B→A</sub> = <var>t</var><sub>B</sub> − <var>t</var><sub>A</sub>
@@ -335,11 +345,11 @@
           </dd>
         </dl>
 
-        <h3>Uso local con audio real y MIDI (paquete Python)</h3>
-        <p>
+        <h3 data-i18n="s5.cliTitle">Uso local con audio real y MIDI (paquete Python)</h3>
+        <p data-i18n="s5.cliLead">
           Para analizar grabaciones reales (WAV, FLAC, AIFF o MIDI), generar pistas sintéticas de control o abrir la interfaz de escritorio en PySide6/pyqtgraph, ejecutá desde una copia del repositorio:
         </p>
-        <pre><code>git clone https://github.com/lorenhey/groovescope.git
+        <pre><code data-i18n="s5.cliCode">git clone https://github.com/lorenhey/groovescope.git
 cd groovescope
 uv sync
 
@@ -357,10 +367,10 @@ uv run pytest tests/</code></pre>
       </section>
 
       <footer class="doc-footer">
-        <p>
+        <p data-i18n-html="footer.p1">
           <strong>groovescope</strong> — Código fuente, textos, pruebas e interfaz web de autoría propia dedicados al dominio público bajo <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer"><strong>CC0 1.0 Universal (Public Domain Dedication)</strong></a>. Texto legal íntegro en <a href="LICENSE"><code>LICENSE</code></a>.
         </p>
-        <p>
+        <p data-i18n-html="footer.p2">
           Las dependencias externas de Python instaladas mediante <code>uv</code>/<code>pip</code> (como NumPy, SciPy, librosa, soundfile, mido, PySide6, pyqtgraph, matplotlib y Click) conservan sus licencias originales. Autor del repositorio: <a href="https://github.com/lorenhey" target="_blank" rel="noopener noreferrer">lorenhey</a>.
         </p>
       </footer>

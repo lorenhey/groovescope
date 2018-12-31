@@ -171,7 +171,14 @@
     };
   }
 
-  function describeSwing(ratio) {
+  function describeSwing(ratio, lang = 'es') {
+    if (lang === 'en') {
+      if (ratio < 0.52) return 'Straight binary (≈ 50:50)';
+      if (ratio < 0.57) return 'Light swing / pocket (54:46–57:43)';
+      if (ratio < 0.63) return 'Medium swing / Dilla feel (58:42–62:38)';
+      if (ratio < 0.69) return 'Ternary swing / triplet (≈ 66.7:33.3)';
+      return 'Heavy shuffle (> 69:31)';
+    }
     if (ratio < 0.52) return 'Binario recto (≈ 50:50)';
     if (ratio < 0.57) return 'Swing ligero / pocket (54:46–57:43)';
     if (ratio < 0.63) return 'Swing intermedio / Dilla feel (58:42–62:38)';
@@ -239,8 +246,14 @@
       : (resB.madOffsetMs === 0 ? 1.0 : null);
 
     let dispersionNote = 'Dispersión equivalente';
-    if (diffMadMs > 0.05) dispersionNote = 'Menor dispersión (MAD) en Toma A';
-    else if (diffMadMs < -0.05) dispersionNote = 'Menor dispersión (MAD) en Toma B';
+    let dispersionKey = 'equal';
+    if (diffMadMs > 0.05) {
+      dispersionNote = 'Menor dispersión (MAD) en Toma A';
+      dispersionKey = 'takeA';
+    } else if (diffMadMs < -0.05) {
+      dispersionNote = 'Menor dispersión (MAD) en Toma B';
+      dispersionKey = 'takeB';
+    }
 
     return {
       takeA: resA,
@@ -249,7 +262,8 @@
       diffMedianPhase: diffMedPhase,
       diffMadMs: diffMadMs,
       tightnessRatio: tightnessRatio,
-      tighterTake: dispersionNote
+      tighterTake: dispersionNote,
+      tighterTakeKey: dispersionKey
     };
   }
 
@@ -540,6 +554,7 @@
     stdDevFromMad: stdDevFromMad,
     computeMicrotiming: computeMicrotiming,
     computeSwingRatio: computeSwingRatio,
+    describeSwing: describeSwing,
     computeRelationalTiming: computeRelationalTiming,
     comparePerformances: comparePerformances,
     GrooveAudioEngine: GrooveAudioEngine
