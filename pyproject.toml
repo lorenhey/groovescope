@@ -1,0 +1,33 @@
+[project]
+name = "groovescope"
+version = "1.0.0"
+description = "A time microscope for musical performances. Measure, visualize, and study groove, microtiming, and temporal organization."
+readme = "README.md"
+authors = [{name = "Loren", email = "loren@example.com"}]
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "pandas>=2.0.0",
+    "librosa>=0.10.0",
+    "soundfile>=0.12.1",
+    "mido>=1.3.0",
+    "PySide6>=6.5.0",
+    "pyqtgraph>=0.13.3",
+    "matplotlib>=3.7.0",
+    "click>=8.1.3",
+    "pytest>=9.1.1",
+]
+
+[project.scripts]
+groovescope = "groovescope.cli:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-v --tb=short"
+testpaths = ["tests"]
