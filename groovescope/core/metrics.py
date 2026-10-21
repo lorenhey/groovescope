@@ -116,3 +116,29 @@ def compute_relational_timing(events_a: List[Event], events_b: List[Event], max_
         "mad_delta": mad(d_arr),
         "deltas": deltas
     }
+
+def compare_performances(track_a_events: List[Event], track_b_events: List[Event], grid: ReferenceGrid) -> Dict:
+    """
+    Compares two performance takes (e.g. Take A vs Take B) against the reference grid.
+    Returns delta median offset, delta MAD (tightness difference), and comparison metrics.
+    """
+    res_a = compute_microtiming(track_a_events, grid)
+    res_b = compute_microtiming(track_b_events, grid)
+    
+    deltas_a = np.array([r["delta_t"] for r in res_a]) if res_a else np.array([])
+    deltas_b = np.array([r["delta_t"] for r in res_b]) if res_b else np.array([])
+    
+    med_a = float(np.median(deltas_a)) if len(deltas_a) > 0 else 0.0
+    med_b = float(np.median(deltas_b)) if len(deltas_b) > 0 else 0.0
+    mad_a = float(mad(deltas_a)) if len(deltas_a) > 0 else 0.0
+    mad_b = float(mad(deltas_b)) if len(deltas_b) > 0 else 0.0
+    
+    return {
+        "take_a_median_ms": med_a * 1000.0,
+        "take_b_median_ms": med_b * 1000.0,
+        "diff_median_ms": (med_b - med_a) * 1000.0,
+        "take_a_mad_ms": mad_a * 1000.0,
+        "take_b_mad_ms": mad_b * 1000.0,
+        "diff_mad_ms": (mad_b - mad_a) * 1000.0,
+        "tightness_ratio": (mad_a / mad_b) if mad_b > 0 else 1.0
+    }
