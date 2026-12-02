@@ -4,7 +4,10 @@ version = "2.0.0"
 description = "A time microscope for musical performances. Measure, visualize, and study groove, microtiming, and temporal organization."
 readme = "README.md"
 authors = [{name = "Loren", email = "loren@example.com"}]
-license = {text = "MIT"}
+license = { file = "LICENSE" }
+classifiers = [
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+]
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24.0",

@@ -1,78 +1,70 @@
-# Groovescope (v2.0.0)
+# groovescope
 
 [![Deploy GitHub Pages](https://github.com/lorenhey/groovescope/actions/workflows/deploy.yml/badge.svg)](https://github.com/lorenhey/groovescope/actions/workflows/deploy.yml)
-[![Tests Passing](https://img.shields.io/badge/tests-5%2F5%20passed%20(100%25)-00e676.svg)](https://github.com/lorenhey/groovescope)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Interactive App](https://img.shields.io/badge/Live%20Workbench-GitHub%20Pages-00e5ff.svg)](https://lorenhey.github.io/groovescope/)
+[![CI](https://github.com/lorenhey/groovescope/actions/workflows/ci.yml/badge.svg)](https://github.com/lorenhey/groovescope/actions/workflows/ci.yml)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://creativecommons.org/publicdomain/zero/1.0/)
 
-**`groovescope` es un microscopio temporal para interpretaciones musicales y producción:** mide, visualiza y audita microtiming en milisegundos, relaciones temporales inter-instrumentales, ratios dinámicos de swing y variabilidad entre tomas.
+`groovescope` es una herramienta abierta para medir, visualizar y comparar microtiming, fase normalizada, ratio de swing y tiempo relacional entre instrumentos en interpretaciones musicales.
 
-Disponible en vivo en el navegador (100% Client-Side con síntesis Web Audio): **[https://lorenhey.github.io/groovescope/](https://lorenhey.github.io/groovescope/)**
+Versión web interactiva (síntesis Web Audio y motor en JavaScript sin backend): [https://lorenhey.github.io/groovescope/](https://lorenhey.github.io/groovescope/)
 
-> **Axioma Fundamental:** *Estar fuera del grid no significa estar mal; muchas veces, eso es justamente el groove.*  
-> No es un metrónomo, no es un DAW, no es un detector de BPM para DJs. Es una herramienta metrológica diseñada para entender la física y la estética del pulso humano.
+> **Principio central:** *Estar fuera del grid no significa estar mal; muchas veces, eso es justamente el groove.*  
+> El grid funciona como referencia geométrica temporal, no como juez de calidad ni como metrónomo prescriptivo.
 
 ---
 
-## 🥁 Características Principales (v2.0.0)
+## Qué incluye el repositorio
 
-1. **Workbench Web Interactivo (Zero Backend & Web Audio Synth):**
-   - **Pista Temporal Multi-Pista en Canvas 2D:** Visualización simultánea de Bombo, Caja, Hi-Hat y Bajo respecto a la cuadrícula metronómica y al pulso local, con playhead en tiempo real.
-   - **Síntesis y Reproducción de Audio en el Navegador:** Escuchá el efecto de un retardo de caja (*laid-back snare*) de $+25\ \text{ms}$, el empuje de un contrabajo o la respiración de un swing alterando sliders en tiempo real.
-   - **Distribuciones de Densidad en SVG:** Histogramas y curvas de dispersión por instrumento con cálculo de Mediana y $\text{MAD}$.
-   - **Evolución del Swing Ratio ($d_1 / (d_1 + d_2)$):** Seguimiento compás por compás de la elasticidad de la subdivisión.
-   - **Comparador de Desempeño (Performance Diff):** Análisis cuantitativo de Toma A vs. Toma B o Toma Humana vs. Cuadrícula Robótica.
-   - **Consola CLI Integrada:** Emulador de terminal con comandos `help`, `presets`, `load`, `play`, `stop`, `timing`, `swing`, `relational`, `diff`, `summary` y `report`.
+### 1. Instrumento web estático (`index.html`, `css/style.css`, `js/`)
+- **Raster temporal multipista (Canvas 2D):** posición nominal y ataque real de bombo, caja, hi-hat y bajo en dos compases de 4/4, con reproducción en tiempo real mediante Web Audio API y silenciado individual por canal (incluyendo claqueta de referencia).
+- **Controles de microtiming en vivo:** ajuste interactivo de tempo (BPM), desfase de caja (ms), desfase de bombo (ms) y swing de hi-hat (`% d₁`), con exportación de resultados en JSON y CSV.
+- **Tabla de resumen y distribuciones por pista (SVG):** histogramas de desfase respecto al grid de semicorcheas con mediana, MAD, escala equivalente $\sigma_{\text{MAD}}$ y fase normalizada $\phi = \Delta t / T_{\text{beat}}$.
+- **Tiempo relacional inter-instrumental:** medición pareada ($\Delta t = t_B - t_A$) entre bajo y bombo, caja y hi-hat, y bombo y hi-hat dentro de una ventana de ±120 ms.
+- **Evolución del ratio de swing:** seguimiento par por par de $r = d_1 / (d_1 + d_2)$ en el ciclo.
+- **Comparador de tomas A / B:** contraste entre cualquier patrón de referencia del catálogo y el patrón activo (evaluando cada toma sobre su propia cuadrícula en ms y en fase normalizada $\phi$).
+- **Sin dependencias externas CDN:** HTML, CSS y JavaScript escritos a mano; cero frameworks y cero bibliotecas remotas.
 
-2. **Rigor Estadístico y Metrológico:**
-   - **Separación Tempo / Microtiming:** Los acelerandos, retardandos y rubatos no se confunden con errores de sincronización.
-   - **Estadística Robusta no Paramétrica:** Empleo estricto de Mediana y Desviación Absoluta Mediana ($\text{MAD}$), resistente a *flams*, notas fantasma y distribuciones bimodales.
-   - **Relational Timing:** Mide el bajo respecto al bombo ($\Delta t_{B \to K}$), o la caja respecto al hi-hat, en lugar de comparar únicamente contra un reloj abstracto.
+### 2. Paquete Python, CLI y GUI de escritorio (`groovescope/`)
+- Modelos temporales (`Performance`, `Track`, `Event`, `Beat`, `Subdivision`, `ReferenceGrid`) con trazabilidad de origen (`MIDI`, `audio-detected`, `manual`, `imported`).
+- Detección de ataques y seguimiento de pulso sobre audio real (WAV, FLAC, AIFF) mediante `librosa`, más carga de archivos MIDI con reconstrucción de mapa de tempo vía `mido`.
+- Métricas robustas en `groovescope.core.metrics`: microtiming, fase normalizada, ratio de swing, tiempo relacional y comparación entre tomas.
+- Generador de audios sintéticos de verificación (`groovescope.core.synthetic`).
+- Interfaz de escritorio en `PySide6` y `pyqtgraph`.
 
-3. **Catálogo de Presets Rítmicos Incluidos:**
-   - **J Dilla / Questlove "Drunken" Pocket (92 BPM):** Backbeat arrastrado ($+24\ \text{ms}$), bombo adelantado ($-6\ \text{ms}$) y swing fluctuante (58:42 a 62:38).
-   - **Clyde Stubblefield "Funky Drummer" (98 BPM):** Precisión funky legendaria con ghost notes y swing al 54:46.
-   - **John Bonham "When The Levee Breaks" Drag (71 BPM):** Caja con retraso masivo ($+28.5\ \text{ms}$) y golpe pesado recto sin swing.
-   - **Classic Hard Bop Jazz Swing (144 BPM):** Tresillo exacto (66:34) con contrabajo caminando hacia adelante ($-10.5\ \text{ms}$).
-   - **Caja de Ritmos Cuantizada (Robot 120 BPM):** Línea de base rígida con desviación nula ($0.0\ \text{ms}$) y $\text{MAD} = 0.0\ \text{ms}$.
+### 3. Patrones sintéticos incluidos en la web (`js/groove-catalog.js`)
+- **J Dilla / Questlove — Pocket arrastrado (92 BPM):** caja detrás del pulso (+24.5 ms nominales), bombo adelantado (−6 ms), bajo detrás del bombo y swing entre 58% y 61%.
+- **Clyde Stubblefield — Funky Drummer (98 BPM):** bombo cercano al pulso (+1.5 ms), caja contenida (+5.8 ms) con ghost notes y swing ligero (~54:46).
+- **John Bonham — When The Levee Breaks (71 BPM):** tempo lento con caja muy retrasada (+28.5 ms) y subdivisión binaria recta (50:50).
+- **Hard Bop — Swing ternario acústico (144 BPM):** contrabajo anticipado (−10.5 ms) y subdivisión cercana al tresillo (66.7:33.3).
+- **Referencia cuantizada (120 BPM):** desviación nula (0.0 ms) y MAD = 0.0 ms como línea de base.
 
 ---
 
-## 📐 Formulaciones Matemáticas
+## Definiciones matemáticas
 
-### 1. Desfase Temporal ($\Delta t$) y Fase ($\phi$)
-Para un evento musical en $t_i$ y su referencia más cercana $t_{\text{ref}, i}$ con duración de pulso $T_{\text{beat}}$:
+### Desfase temporal y fase normalizada
+Para un ataque en $t_i$, su referencia de cuadrícula más cercana $t_{\text{ref}, i}$ y la duración local del pulso $T_{\text{beat}}$:
 
-$$\Delta t_i = t_i - t_{\text{ref}, i}$$
+$$\Delta t_i = t_i - t_{\text{ref}, i}, \qquad \phi_i = \frac{\Delta t_i}{T_{\text{beat}}}$$
 
-$$\phi_i = \frac{\Delta t_i}{T_{\text{beat}}}$$
+### Estimadores robustos (mediana y MAD)
+Frente a redobles, *flams*, notas fantasma o distribuciones bimodales, se emplea la mediana y la desviación absoluta mediana (MAD):
 
-### 2. Mediana y Desviación Absoluta Mediana (MAD)
-La media aritmética convencional y la desviación estándar ($\sigma$) se degradan drásticamente frente a ataques dobles o notas fantasma. Usamos estimadores robustos:
+$$\text{MAD} = \text{mediana}\big( |\Delta t_i - \text{mediana}(\Delta t)| \big), \qquad \sigma_{\text{MAD}} = 1.4826 \times \text{MAD}$$
 
-$$\text{MAD} = \text{mediana}\Big( \big| \Delta t_i - \text{mediana}(\Delta t) \big| \Big)$$
-
-$$\sigma_{\text{MAD}} = 1.4826 \times \text{MAD}$$
-
-### 3. Ratio de Swing (Inter-Onset Intervals)
-Dadas dos subdivisiones consecutivas con intervalos de duración $d_1$ y $d_2$:
+### Ratio de swing
+Para dos intervalos entre ataques consecutivos (IOI) $d_1$ y $d_2$ que componen un pulso:
 
 $$r = \frac{d_1}{d_1 + d_2}$$
 
-- $r = 0.50$ (50:50): Binario recto (*Straight*).
-- $r = 0.54 - 0.57$: Swing sutil de funk (*In-the-Pocket*).
-- $r = 0.58 - 0.62$: Swing arrastrado (*Dilla Feel*).
-- $r = 0.667$ (66:34): Tresillo estricto (*Jazz Triplet Swing*).
-
-### 4. Tiempo Relacional Inter-Instrumental
-Para eventos de la pista $A$ (ej. Bombo) y eventos de la pista $B$ (ej. Bajo):
+### Tiempo relacional inter-instrumental
+Para un ataque $t_A$ de la pista $A$ y el ataque más próximo $t_B$ de la pista $B$:
 
 $$\Delta t_{B \to A} = t_B - t_A$$
 
 ---
 
-## 🚀 Inicio Rápido (Python Core & CLI)
+## Uso local (Python, CLI y GUI)
 
 ### Instalación
 ```bash
@@ -81,32 +73,26 @@ cd groovescope
 uv sync
 ```
 
-### Ejecutar Batería de Tests Unitarios
+### Pruebas unitarias
 ```bash
-uv run pytest
-```
-Salida:
-```text
-tests/test_metrics.py::test_laid_back_snare_synthetic PASSED
-tests/test_metrics.py::test_relational_timing PASSED
-tests/test_performance_diff.py::test_compare_performances_loose_vs_tight PASSED
-tests/test_swing.py::test_straight_eighths_swing PASSED
-tests/test_swing.py::test_mad_empty_and_constant PASSED
-============================== 5 passed in 0.45s ==============================
+uv run pytest tests/
 ```
 
-### Analizar una Pista de Audio desde la Terminal
+### Comandos CLI
 ```bash
-uv run groovescope timing /ruta/a/mi_pista.wav
-```
-
-### Generar Demos Sintéticas
-```bash
+# Generar audios sintéticos de prueba en demo_audio/
 uv run groovescope demo
+
+# Analizar microtiming en un archivo de audio
+uv run groovescope timing demo_audio/demo_laidback_snare.wav
+
+# Abrir la interfaz gráfica de escritorio (PySide6 + pyqtgraph)
+uv run groovescope gui
 ```
 
 ---
 
-## 📜 Licencia
+## Dominio público y licencias
 
-Distribuido bajo la licencia MIT. Consultá `LICENSE` para más información. Desarrollado por **Loren Hey** para musicología computacional, metrología de audio y producción musical avanzada.
+- **Obra original del repositorio (CC0 1.0 Universal):** todo el código fuente propio en Python, HTML, CSS y JavaScript, los patrones numéricos sintéticos, los tests y la documentación de este repositorio se dedican al **dominio público** mediante [CC0 1.0 Universal (Public Domain Dedication)](https://creativecommons.org/publicdomain/zero/1.0/). El texto legal íntegro figura en [`LICENSE`](LICENSE).
+- **Dependencias externas:** los paquetes de terceros instalados a través de `uv`/`pip` (como `numpy`, `scipy`, `pandas`, `librosa`, `soundfile`, `mido`, `PySide6`, `pyqtgraph`, `matplotlib`, `click` y `pytest`) no forman parte de la dedicación CC0 y conservan sus licencias originales.
