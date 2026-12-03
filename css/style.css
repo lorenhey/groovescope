@@ -1,29 +1,110 @@
 /* ==========================================================================
    groovescope — Musicology & Acoustic Metrology Stylesheet
-   Paper-and-ink laboratory sheet aesthetic (Georgia serif + tabular mono).
+   Classic monochrome light/dark theme (system default) + crisp technical inks.
    Public Domain — CC0 1.0 Universal (see LICENSE).
    ========================================================================== */
 
 :root {
-  --bg-page: #f6f3ea;
-  --bg-plate: #fdfbf6;
-  --bg-tint: #efeade;
-  --rule-strong: #26211c;
-  --rule-mid: #9c9383;
-  --rule-light: #d7cfbe;
-  --rule-faint: #e6dfd0;
+  color-scheme: light dark;
 
-  --ink-main: #1e1b18;
-  --ink-muted: #5b5347;
-  --ink-quiet: #746b5c;
+  --bg-page: #ffffff;
+  --bg-plate: #ffffff;
+  --bg-tint: #f3f3f3;
+  --bg-hover: #e6e6e6;
 
-  --ink-ahead: #1d4e6b;
-  --ink-pocket: #2f4a3c;
-  --ink-behind: #8b2635;
-  --ink-accent: #9a5b13;
+  --rule-strong: #000000;
+  --rule-mid: #707070;
+  --rule-light: #cccccc;
+  --rule-faint: #e4e4e4;
+
+  --ink-main: #000000;
+  --ink-muted: #444444;
+  --ink-quiet: #666666;
+
+  --ink-ahead: #0047ab;
+  --ink-pocket: #1b6e35;
+  --ink-behind: #b00020;
+  --ink-accent: #000000;
+
+  --btn-primary-bg: #000000;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-hover: #2a2a2a;
+
+  --plot-sub-line: #e6e6e6;
+  --plot-lane-center: #dcdcdc;
+  --plot-mad-band: rgba(0, 0, 0, 0.08);
+  --plot-play-band: rgba(0, 0, 0, 0.08);
 
   --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
   --font-mono: "Liberation Mono", "DejaVu Sans Mono", "Courier New", Courier, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #000000;
+  --bg-plate: #0d0d0d;
+  --bg-tint: #181818;
+  --bg-hover: #262626;
+
+  --rule-strong: #ffffff;
+  --rule-mid: #888888;
+  --rule-light: #363636;
+  --rule-faint: #222222;
+
+  --ink-main: #f2f2f2;
+  --ink-muted: #b5b5b5;
+  --ink-quiet: #8c8c8c;
+
+  --ink-ahead: #6ba8ff;
+  --ink-pocket: #5ec27a;
+  --ink-behind: #f06474;
+  --ink-accent: #ffffff;
+
+  --btn-primary-bg: #ffffff;
+  --btn-primary-fg: #000000;
+  --btn-primary-hover: #dcdcdc;
+
+  --plot-sub-line: #1f1f1f;
+  --plot-lane-center: #262626;
+  --plot-mad-band: rgba(255, 255, 255, 0.11);
+  --plot-play-band: rgba(255, 255, 255, 0.10);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-page: #000000;
+    --bg-plate: #0d0d0d;
+    --bg-tint: #181818;
+    --bg-hover: #262626;
+
+    --rule-strong: #ffffff;
+    --rule-mid: #888888;
+    --rule-light: #363636;
+    --rule-faint: #222222;
+
+    --ink-main: #f2f2f2;
+    --ink-muted: #b5b5b5;
+    --ink-quiet: #8c8c8c;
+
+    --ink-ahead: #6ba8ff;
+    --ink-pocket: #5ec27a;
+    --ink-behind: #f06474;
+    --ink-accent: #ffffff;
+
+    --btn-primary-bg: #ffffff;
+    --btn-primary-fg: #000000;
+    --btn-primary-hover: #dcdcdc;
+
+    --plot-sub-line: #1f1f1f;
+    --plot-lane-center: #262626;
+    --plot-mad-band: rgba(255, 255, 255, 0.11);
+    --plot-play-band: rgba(255, 255, 255, 0.10);
+  }
 }
 
 *,
@@ -112,7 +193,67 @@ pre code {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-quiet);
-  margin: 0 0 16px;
+  margin: 0 0 14px;
+}
+
+/* Theme Switcher (Sistema / Oscuro / Claro) */
+
+.theme-control {
+  margin: 0 0 18px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.theme-label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.theme-group {
+  display: inline-flex;
+  width: 100%;
+}
+
+.theme-btn {
+  flex: 1 1 0;
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  padding: 4px 6px;
+  color: var(--ink-main);
+  background-color: var(--bg-page);
+  border: 1px solid var(--rule-mid);
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.theme-btn + .theme-btn {
+  margin-left: -1px;
+}
+
+.theme-btn:hover {
+  background-color: var(--bg-tint);
+  position: relative;
+  z-index: 1;
+}
+
+.theme-btn.is-active,
+.theme-btn[aria-pressed="true"] {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-bg);
+  font-weight: 700;
+  position: relative;
+  z-index: 2;
+}
+
+.theme-btn:focus-visible {
+  outline: 2px solid var(--ink-ahead);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 3;
 }
 
 .index-nav {
@@ -182,7 +323,7 @@ pre code {
 .doc-epigraph {
   margin: 12px 0;
   padding: 2px 0 2px 14px;
-  border-left: 2px solid var(--ink-behind);
+  border-left: 2px solid var(--rule-strong);
   font-style: italic;
   color: var(--ink-main);
 }
@@ -267,7 +408,7 @@ select.native-select {
   font-size: 14.5px;
   padding: 6px 8px;
   color: var(--ink-main);
-  background-color: #ffffff;
+  background-color: var(--bg-page);
   border: 1px solid var(--rule-mid);
 }
 
@@ -302,7 +443,7 @@ button.btn {
 }
 
 button.btn:hover {
-  background-color: #e6dfd0;
+  background-color: var(--bg-hover);
   border-color: var(--rule-strong);
 }
 
@@ -312,17 +453,19 @@ button.btn:focus-visible {
 }
 
 button.btn-primary {
-  background-color: var(--ink-main);
-  color: var(--bg-plate);
-  border-color: var(--ink-main);
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-bg);
 }
 
 button.btn-primary:hover {
-  background-color: #36302a;
+  background-color: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 button.btn-primary.is-active {
   background-color: var(--ink-behind);
+  color: #ffffff;
   border-color: var(--ink-behind);
 }
 
@@ -351,7 +494,7 @@ button.btn-primary.is-active {
 }
 
 .mute-list input[type="checkbox"] {
-  accent-color: var(--ink-behind);
+  accent-color: var(--ink-main);
   margin: 0;
 }
 
@@ -388,7 +531,7 @@ button.btn-primary.is-active {
 
 input[type="range"] {
   width: 100%;
-  accent-color: var(--ink-behind);
+  accent-color: var(--ink-main);
   cursor: pointer;
 }
 
@@ -400,7 +543,7 @@ input[type="range"] {
   border-top: 1px solid var(--rule-faint);
 }
 
-/* --- Figures & Printed Plates --- */
+/* --- Figures & Plates --- */
 
 .plate-figure {
   margin: 0 0 22px;
@@ -441,12 +584,13 @@ canvas#raster-canvas {
   height: 10px;
   vertical-align: -1px;
   margin-right: 4px;
+  border: 1px solid var(--rule-mid);
 }
 
-.swatch-ahead { background-color: var(--ink-ahead); }
-.swatch-pocket { background-color: var(--ink-pocket); }
-.swatch-behind { background-color: var(--ink-behind); }
-.swatch-accent { background-color: var(--ink-accent); }
+.swatch-ahead { background-color: var(--ink-ahead); border-color: var(--ink-ahead); }
+.swatch-pocket { background-color: var(--ink-pocket); border-color: var(--ink-pocket); }
+.swatch-behind { background-color: var(--ink-behind); border-color: var(--ink-behind); }
+.swatch-accent { background-color: var(--ink-accent); border-color: var(--ink-accent); }
 
 /* --- Booktabs Data Tables --- */
 
@@ -628,6 +772,10 @@ table.data-table .num {
     border-bottom: 1px solid var(--rule-light);
     padding-right: 0;
     padding-bottom: 14px;
+  }
+
+  .theme-group {
+    max-width: 240px;
   }
 
   .index-nav {

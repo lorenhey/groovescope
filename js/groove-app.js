@@ -104,6 +104,7 @@
 
     init() {
       this.bindDOMElements();
+      this.initTheme();
       this.populateCatalogSelects();
       this.bindEvents();
       this.loadPreset(this.currentPresetId);
@@ -115,8 +116,60 @@
       });
     }
 
+    initTheme() {
+      let saved = 'system';
+      try {
+        const stored = localStorage.getItem('groovescope-theme');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') {
+          saved = stored;
+        }
+      } catch (e) {
+        saved = 'system';
+      }
+      this.applyTheme(saved, false);
+
+      if (window.matchMedia) {
+        this.colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSchemeChange = () => {
+          if (this.themeMode === 'system') {
+            this.render();
+          }
+        };
+        if (this.colorSchemeMedia.addEventListener) {
+          this.colorSchemeMedia.addEventListener('change', onSchemeChange);
+        } else if (this.colorSchemeMedia.addListener) {
+          this.colorSchemeMedia.addListener(onSchemeChange);
+        }
+      }
+    }
+
+    applyTheme(mode, shouldRender = true) {
+      const normalized = (mode === 'light' || mode === 'dark') ? mode : 'system';
+      this.themeMode = normalized;
+      document.documentElement.dataset.theme = normalized;
+
+      try {
+        localStorage.setItem('groovescope-theme', normalized);
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+
+      if (this.dom.themeButtons) {
+        this.dom.themeButtons.forEach(btn => {
+          const active = btn.getAttribute('data-theme-choice') === normalized;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      if (shouldRender && this.presetData) {
+        this.render();
+      }
+    }
+
     bindDOMElements() {
       this.dom = {
+        themeButtons: Array.from(document.querySelectorAll('[data-theme-choice]')),
         rasterCanvas: document.getElementById('raster-canvas'),
         timingSummaryBody: document.getElementById('timing-summary-body'),
         timingSummaryFoot: document.getElementById('timing-summary-foot'),
@@ -185,6 +238,15 @@
     }
 
     bindEvents() {
+      if (this.dom.themeButtons) {
+        this.dom.themeButtons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const choice = btn.getAttribute('data-theme-choice');
+            this.applyTheme(choice, true);
+          });
+        });
+      }
+
       if (this.dom.presetSelect) {
         this.dom.presetSelect.addEventListener('change', (e) => {
           this.loadPreset(e.target.value);
